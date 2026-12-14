@@ -10,6 +10,21 @@ export const LEVELS = {
 export const SCENES = { travel: '旅遊會話', mice: '會展英文', email: '商務書信' };
 const SCENE_TAG = { travel: 'v', mice: 'm', email: 'e' };
 
+/** 獨旅情境（旅遊類單字第 8 欄、旅遊句第 5 欄）。 */
+export const TOPICS = [
+  { id: 'flight', icon: '✈️', name: '機場・飛機', desc: '報到、安檢、機上' },
+  { id: 'customs', icon: '🛂', name: '入境・海關', desc: '回答入境問題' },
+  { id: 'transfer', icon: '🔁', name: '轉機', desc: '轉機、延誤、改票' },
+  { id: 'hotel', icon: '🏨', name: '住宿', desc: '入住、房間問題' },
+  { id: 'food', icon: '🍽️', name: '餐廳', desc: '一個人點餐、買單' },
+  { id: 'shop', icon: '🛍️', name: '購物・付款', desc: '試穿、刷卡、退稅' },
+  { id: 'transport', icon: '🚋', name: '交通', desc: '火車、電車、計程車' },
+  { id: 'around', icon: '🗺️', name: '問路・觀光', desc: '找路、景點、門票' },
+  { id: 'trouble', icon: '🆘', name: '求助・急用', desc: '生病、失竊、搭錯車' },
+  { id: 'talk', icon: '💬', name: '簡單聊天', desc: '不擅長聊天也能應付' },
+];
+export const TOPIC_BY_ID = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
+
 function hash(s) {
   let h = 5381;
   for (const ch of s) h = ((h << 5) + h + ch.codePointAt(0)) | 0;
@@ -30,11 +45,11 @@ function add(item) {
   BY_ID.set(item.id, item);
 }
 
-for (const [w, pos, zh, ex, exZh, lv, tag] of VOCAB) {
-  add({ id: 'v:' + w, kind: 'vocab', w, pos, zh, ex, exZh, lv, tag });
+for (const [w, pos, zh, ex, exZh, lv, tag, topic] of VOCAB) {
+  add({ id: 'v:' + w, kind: 'vocab', w, pos, zh, ex, exZh, lv, tag, topic });
 }
-for (const [en, zh, scene, lv] of PHRASES) {
-  add({ id: 'p:' + hash(en), kind: 'phrase', en, zh, scene, lv, tag: SCENE_TAG[scene] || 'v' });
+for (const [en, zh, scene, lv, topic] of PHRASES) {
+  add({ id: 'p:' + hash(en), kind: 'phrase', en, zh, scene, lv, tag: SCENE_TAG[scene] || 'v', topic });
 }
 for (const [q, o, a, zh, lv] of GRAMMAR) {
   add({ id: 'g:' + hash(q), kind: 'grammar', q, o, a, zh, lv, tag: 'g' });

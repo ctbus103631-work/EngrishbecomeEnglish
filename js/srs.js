@@ -189,18 +189,30 @@ export function buildDaily(type) {
 }
 
 export const CATS = [
-  { id: 'travel', icon: '✈️', name: '旅遊會話', desc: '日本、歐洲獨旅', filter: (it) => it.kind === 'phrase' && it.scene === 'travel' },
+  { id: 'travel', icon: '✈️', name: '旅遊英文', desc: '所有旅遊單字與句子', filter: (it) => it.tag === 'v' },
   { id: 'mice', icon: '🎪', name: '會展英文', desc: '攤位接待・現場溝通', filter: (it) => (it.kind === 'phrase' && it.scene === 'mice') || (it.kind === 'vocab' && it.tag === 'm') },
   { id: 'email', icon: '✉️', name: '商務書信', desc: 'Email 常用句', filter: (it) => it.kind === 'phrase' && it.scene === 'email' },
-  { id: 'vocab', icon: '📘', name: '多益單字', desc: '依等級出題', filter: (it) => it.kind === 'vocab' },
+  { id: 'vocab', icon: '📘', name: '多益單字', desc: '依等級出題', filter: (it) => it.kind === 'vocab' && !it.topic },
   { id: 'grammar', icon: '🧩', name: '文法快問', desc: 'Part 5 題型', filter: (it) => it.kind === 'grammar' },
 ];
 
-/** 自由練習：先到期的，再新的（最多 5 個），不夠就拿學過的來練。 */
-export function buildPractice(filter, size = 10) {
+/** 由淺入深挑新內容（不看目前等級）：情境練習用，最基本的救命句先學。 */
+export function pickEasy(n, filter = ALL) {
+  return shuffle(ITEMS.filter((it) => !state.items[it.id] && filter(it)))
+    .sort((a, b) => a.lv - b.lv)
+    .slice(0, n)
+    .map((it) => ({ id: it.id, mode: 'new' }));
+}
+
+/**
+ * 自由練習：先到期的，再新的（最多 5 個），不夠就拿學過的來練。
+ * easyFirst：新內容從 L1 開始挑（獨旅情境用）。
+ */
+export function buildPractice(filter, size = 10, easyFirst = false) {
   const due = dueList(filter).slice(0, size).map((id) => ({ t: 'q', id, mode: 'review' }));
   const room = size - due.length;
-  const news = room > 0 ? pickNew(Math.min(room, 5), 0, filter) : [];
+  const nNew = Math.min(room, 5);
+  const news = room > 0 ? (easyFirst ? pickEasy(nNew, filter) : pickNew(nNew, 0, filter)) : [];
   let tasks = interleave(shuffle(due), news);
   const count = tasks.filter((x) => x.t === 'q').length;
   if (count < size) {
@@ -250,7 +262,8 @@ export function retention(days = 30) {
 
 /** 升級準備度：目前等級的單字與句子，有幾成已撐過 3 天以上的間隔（b ≥ 3）。 */
 export function levelReadiness(L = state.level) {
-  const items = ITEMS.filter((it) => it.lv === L && it.kind !== 'grammar');
+  // 獨旅情境另外計算，不影響多益等級的升級進度
+  const items = ITEMS.filter((it) => it.lv === L && it.kind !== 'grammar' && !it.topic);
   const ok = items.filter((it) => (state.items[it.id]?.b || 0) >= 3).length;
   return { ok, total: items.length, ratio: items.length ? ok / items.length : 1 };
 }

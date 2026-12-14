@@ -31,6 +31,25 @@ try {
     if (it.kind === 'grammar' && !it.q.includes('___')) errors.push('grammar blank ' + it.q);
     if (it.kind === 'grammar' && it.o.length !== 4) errors.push('grammar opts ' + it.q);
   }
+  // raw rows vs items (duplicates are silently dropped by content.js)
+  const D = await import('./js/data.js');
+  if (D.VOCAB.length + D.PHRASES.length + D.GRAMMAR.length !== C.ITEMS.length) errors.push(`duplicate rows: ${D.VOCAB.length + D.PHRASES.length + D.GRAMMAR.length - C.ITEMS.length}`);
+  // same Chinese meaning twice makes zh→en questions ambiguous
+  for (const kind of ['vocab', 'phrase']) {
+    const seen = new Map();
+    for (const it of C.ITEMS.filter((x) => x.kind === kind)) {
+      if (seen.has(it.zh)) errors.push(`same zh ${kind}: ${it.zh} (${seen.get(it.zh)} / ${it.id})`);
+      seen.set(it.zh, it.id);
+    }
+  }
+  // travel topics
+  const tcount = {};
+  for (const it of C.ITEMS) {
+    if (it.topic && !C.TOPIC_BY_ID[it.topic]) errors.push('bad topic ' + it.id + ' ' + it.topic);
+    if (it.tag === 'v' && !it.topic) errors.push('travel item without topic ' + it.id);
+    if (it.topic) tcount[it.topic] = (tcount[it.topic] || 0) + 1;
+  }
+  log.push('topics ' + JSON.stringify(tcount));
   for (const p of C.READING) for (const q of p.qs) if (q[1].length !== 4 || q[2] < 0 || q[2] > 3) errors.push('reading ' + p.id);
 
   // every kind for every item
@@ -42,6 +61,14 @@ try {
     if (q.type === 'mc') {
       if (q.choices.length !== 4) errors.push(`choices ${q.choices.length} ${it.id} ${q.kind}`);
       if (new Set(q.choices).size !== q.choices.length) errors.push(`dup choices ${it.id} ${q.kind}`);
+      if (q.choicesEn) { // zh→en: no other choice may share a meaning with the answer
+        const pool = C.ITEMS.filter((x) => x.kind === it.kind && x !== it);
+        const keyOfChoice = (x) => (it.kind === 'vocab' ? (q.kind === 'cloze-mc' ? C.keyOf(x.ex) : x.w) : null);
+        if (it.kind === 'vocab' && q.kind === 'zh-en') for (const c of q.choices) {
+          const other = pool.find((x) => x.w === c);
+          if (other && other.zh.replace(/（[^）]*）/g, '').split(/[；;、，]/).some((t) => it.zh.replace(/（[^）]*）/g, '').split(/[；;、，]/).includes(t.trim()))) errors.push(`synonym choice ${it.w} / ${c}`);
+        }
+      }
       if (q.answer < 0) errors.push(`no answer ${it.id} ${q.kind}`);
     } else if (q.type === 'type') {
       if (!q.answer) errors.push(`no typed answer ${it.id}`);
@@ -102,6 +129,18 @@ try {
   log.push('week ' + JSON.stringify(srs.weekInfo().count));
   log.push('levelup tasks ' + T.levelUpTasks(true).map((t) => t.kind || t.t).join(','));
   log.push('practice mice ' + srs.buildPractice(srs.CATS[1].filter).length + ' mistakes ' + srs.mistakes().length);
+  for (const t of C.TOPICS) {
+    const tasks = srs.buildPractice((it) => it.topic === t.id, 10, true);
+    const qs = tasks.filter((x) => x.t === 'q');
+    if (qs.length < 5) errors.push('topic practice too short ' + t.id + ' ' + qs.length);
+    if (qs.some((x) => C.BY_ID.get(x.id).topic !== t.id)) errors.push('topic practice leak ' + t.id);
+  }
+  { // easy-first: an L3 learner still gets L1 survival phrases first
+    const lv = store.state.level; store.state.level = 3;
+    const e = srs.pickEasy(5, (it) => it.topic === 'talk' && !store.state.items[it.id]);
+    log.push('easy-first levels ' + e.map((x) => C.BY_ID.get(x.id).lv).join(','));
+    store.state.level = lv;
+  }
   log.push('night ' + srs.buildDaily('night').length + ' quick ' + srs.buildDaily('quick').length);
   const ex = store.exportJSON();
   store.importJSON(ex);

@@ -9,9 +9,13 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 export const tokens = (item) => plain(item.en).split(/\s+/).filter(Boolean);
 const canOrder = (item) => { const n = tokens(item).length; return n >= 4 && n <= 12; };
 
+// 中文意思的核心詞（去掉括號說明，用；、分開）。意思有重疊的不拿來當干擾選項，避免兩個都對。
+const zhTerms = (zh) => zh.replace(/（[^）]*）/g, '').split(/[；;、，]/).map((t) => t.trim()).filter(Boolean);
+const overlaps = (a, b) => { const A = zhTerms(a.zh); return zhTerms(b.zh).some((t) => A.includes(t)); };
+
 function others(item, pool, keyFn, n, prefer) {
   const used = new Set([keyFn(item)]);
-  const sh = shuffle(pool.filter((p) => p !== item));
+  const sh = shuffle(pool.filter((p) => p !== item && !overlaps(p, item)));
   const ordered = [...sh.filter(prefer), ...sh.filter((p) => !prefer(p))];
   const out = [];
   for (const p of ordered) {

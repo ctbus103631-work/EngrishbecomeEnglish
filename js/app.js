@@ -1,4 +1,4 @@
-import { BY_ID, ITEMS, READING, READING_BY_ID, LEVELS, SCENES, plain } from './content.js';
+import { BY_ID, ITEMS, READING, READING_BY_ID, LEVELS, SCENES, TOPICS, TOPIC_BY_ID, plain } from './content.js';
 import { state, save, today, logDay, dayLabel, exportJSON, importJSON, resetAll, DEFAULT_SETTINGS } from './store.js';
 import * as srs from './srs.js';
 import * as Q from './quiz.js';
@@ -11,6 +11,7 @@ const root = document.documentElement;
 
 let view = state.onboarded ? 'home' : 'welcome';
 let wordsFilter = { lv: 0, kind: 'vocab' };
+let tripTopic = 'flight';
 let S = null; // 進行中的練習／測驗
 
 // ───────── helpers ─────────
@@ -52,8 +53,9 @@ function render() {
   applyTheme();
   if (S) return;
   nav.hidden = view === 'welcome';
-  nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === view || (view === 'words' && b.dataset.v === 'practice')));
-  const fn = { welcome: vWelcome, home: vHome, practice: vPractice, words: vWords, tests: vTests, me: vMe }[view] || vHome;
+  const sub = ['words', 'trip', 'topic'].includes(view);
+  nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === view || (sub && b.dataset.v === 'practice')));
+  const fn = { welcome: vWelcome, home: vHome, practice: vPractice, words: vWords, trip: vTrip, topic: vTopic, tests: vTests, me: vMe }[view] || vHome;
   app.innerHTML = fn();
   window.scrollTo(0, 0);
 }
@@ -168,6 +170,9 @@ function vPractice() {
   const seenTyping = Object.keys(state.items).filter((id) => BY_ID.get(id)?.kind !== 'grammar' && BY_ID.has(id)).length;
   return `
   <header class="top"><div><h1>自由練習</h1><p class="muted">想加強哪一塊就點哪一塊，每次約 10 題。</p></div></header>
+  <button class="tripbar" data-act="tab" data-v="trip">
+    <span class="ic">🧳</span><span><b>獨旅情境</b><small>機場、海關、轉機、住宿、餐廳、購物…10 個情境・附「給對方看」小抄</small></span><span class="go">›</span>
+  </button>
   <div class="grid">
     ${srs.CATS.map((c) => {
       const m = srs.memoryStats(c.filter);
@@ -184,6 +189,65 @@ function vPractice() {
       <small class="meta">${seenTyping >= 4 ? '10 題' : '先學幾個字再來'}</small></button>
   </div>
   <button class="btn ghost wide" data-act="tab" data-v="words">📖 詞庫瀏覽（看全部內容與記憶狀態）</button>`;
+}
+
+const topicFilter = (t) => (it) => it.topic === t;
+
+function vTrip() {
+  const all = srs.memoryStats((it) => !!it.topic);
+  return `
+  <header class="top"><div><button class="back" data-act="tab" data-v="practice">‹ 練習</button><h1>獨旅情境</h1>
+    <p class="muted">一個人出國會遇到的場面。從最基本、最救命的句子開始學，不受目前等級限制。</p></div></header>
+  <p class="muted small">共 ${all.total} 個單字和句子，學過 ${all.seen}，長期記住 ${all.long}</p>
+  <div class="grid">
+    ${TOPICS.map((t) => {
+      const f = topicFilter(t.id);
+      const m = srs.memoryStats(f);
+      const d = srs.dueList(f).length;
+      return `<button class="tcard" data-act="topic" data-t="${t.id}">
+        <span class="ic">${t.icon}</span><b>${t.name}</b><small>${t.desc}</small>
+        <small class="meta">學過 ${m.seen}/${m.total}${d ? ` · <em>${d} 待複習</em>` : ''}</small></button>`;
+    }).join('')}
+  </div>`;
+}
+
+function vTopic() {
+  const t = TOPIC_BY_ID[tripTopic] || TOPICS[0];
+  const f = topicFilter(t.id);
+  const list = ITEMS.filter(f).sort((a, b) => (a.kind === b.kind ? a.lv - b.lv : a.kind === 'phrase' ? -1 : 1));
+  const row = (it) => {
+    const [cls, label] = statusOf(it.id);
+    const en = it.kind === 'phrase' ? plain(it.en) : it.w;
+    const main = it.kind === 'phrase' ? `<span class="en">${hl(it.en)}</span>` : `<b class="en">${esc(it.w)}</b> <small class="muted">${esc(it.pos)}</small>`;
+    return `<li><span class="dot ${cls}" title="${label}"></span>
+      <button class="wl showbtn" data-act="show" data-id="${esc(it.id)}">${main}<div class="muted small">${esc(it.zh)}</div></button>${spk(en, 'sm')}</li>`;
+  };
+  const phr = list.filter((it) => it.kind === 'phrase');
+  const voc = list.filter((it) => it.kind === 'vocab');
+  return `
+  <header class="top"><div><button class="back" data-act="tab" data-v="trip">‹ 獨旅情境</button><h1>${t.icon} ${t.name}</h1></div></header>
+  <button class="btn big" data-act="topic-practice">開始練習（約 10 題）</button>
+  <p class="muted small">📒 小抄：點句子會放大顯示，可以直接把手機拿給對方看；按 🔊 讓手機唸給對方聽。</p>
+  <h3 class="sec">句子 <small class="muted">${phr.length}</small></h3>
+  <ul class="wlist">${phr.map(row).join('')}</ul>
+  <h3 class="sec">單字 <small class="muted">${voc.length}</small></h3>
+  <ul class="wlist">${voc.map(row).join('')}</ul>`;
+}
+
+function showCard(it) {
+  document.querySelector('.showcard')?.remove();
+  const en = it.kind === 'phrase' ? plain(it.en) : it.w;
+  const el = document.createElement('div');
+  el.className = 'showcard';
+  el.dataset.act = 'close-show'; // 點任何地方關閉（🔊 按鈕除外）
+  el.innerHTML = `
+    <div class="show-en">${esc(en)}</div>
+    <div class="show-zh">${esc(it.zh)}</div>
+    <div class="show-btns">
+      <button class="btn" data-act="say" data-text="${esc(en)}">🔊 唸給對方聽</button>
+      <button class="btn ghost" data-act="close-show">關閉</button>
+    </div>`;
+  document.body.append(el);
 }
 
 function statusOf(id) {
@@ -204,7 +268,7 @@ function vWords() {
       return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><b class="en">${esc(it.w)}</b> <small class="muted">${esc(it.pos)}</small><div class="muted small">${esc(it.zh)}</div></div>${spk(it.w, 'sm')}</li>`;
     }
     if (it.kind === 'phrase') {
-      return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${hl(it.en)}</span><div class="muted small">${esc(it.zh)} · ${SCENES[it.scene]}</div></div>${spk(plain(it.en), 'sm')}</li>`;
+      return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${hl(it.en)}</span><div class="muted small">${esc(it.zh)} · ${it.topic ? TOPIC_BY_ID[it.topic].name : SCENES[it.scene]}</div></div>${spk(plain(it.en), 'sm')}</li>`;
     }
     return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${esc(it.q.replace('___', it.o[it.a]))}</span><div class="muted small">${esc(it.zh)}</div></div></li>`;
   }).join('');
@@ -587,6 +651,13 @@ const actions = {
   extra() {
     startSession({ title: '加碼學習', tasks: srs.interleave([], srs.pickNew(5, 0)), empty: '目前等級的新內容都學過了！' });
   },
+  topic(el) { tripTopic = el.dataset.t; view = 'topic'; render(); },
+  'topic-practice'() {
+    const t = TOPIC_BY_ID[tripTopic];
+    startSession({ title: `${t.icon} ${t.name}`, tasks: srs.buildPractice(topicFilter(t.id), 10, true) });
+  },
+  show(el) { const it = BY_ID.get(el.dataset.id); if (it) showCard(it); },
+  'close-show'() { document.querySelector('.showcard')?.remove(); },
   practice(el) {
     const c = srs.CATS.find((x) => x.id === el.dataset.c);
     startSession({ title: c.name, tasks: srs.buildPractice(c.filter) });

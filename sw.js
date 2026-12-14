@@ -1,6 +1,6 @@
 // 離線快取：先用快取秒開（搭車沒訊號也能用），背景再抓新版，下次打開就是新的。
 // 修改任何檔案後，把 VERSION 加 1，手機才會確實換新。
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'eng-' + VERSION;
 const ASSETS = [
   './',
