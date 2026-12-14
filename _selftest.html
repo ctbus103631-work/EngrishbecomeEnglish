@@ -1,0 +1,113 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>selftest</title>
+<pre id="out">running</pre>
+<script type="module">
+const out = document.getElementById('out');
+const log = [];
+const errors = [];
+window.addEventListener('error', (e) => errors.push('window error: ' + e.message));
+try {
+  localStorage.clear();
+  const RealDate = Date;
+  let offset = 0;
+  globalThis.Date = class extends RealDate {
+    constructor(...a) { if (a.length === 0) super(RealDate.now() + offset); else super(...a); }
+    static now() { return RealDate.now() + offset; }
+  };
+  const C = await import('./js/content.js');
+  const store = await import('./js/store.js');
+  const srs = await import('./js/srs.js');
+  const Q = await import('./js/quiz.js');
+  const T = await import('./js/tests.js');
+
+  // content sanity
+  const counts = {};
+  for (const it of C.ITEMS) counts[it.kind + it.lv] = (counts[it.kind + it.lv] || 0) + 1;
+  log.push('items ' + C.ITEMS.length + ' ' + JSON.stringify(counts));
+  for (const it of C.ITEMS) {
+    if (it.kind === 'vocab' && (it.ex.match(/\{/g) || []).length !== 1) errors.push('vocab brace ' + it.w);
+    if (it.kind === 'phrase' && (it.en.match(/\{/g) || []).length !== 1) errors.push('phrase brace ' + it.en);
+    if (it.kind === 'grammar' && !it.q.includes('___')) errors.push('grammar blank ' + it.q);
+    if (it.kind === 'grammar' && it.o.length !== 4) errors.push('grammar opts ' + it.q);
+  }
+  for (const p of C.READING) for (const q of p.qs) if (q[1].length !== 4 || q[2] < 0 || q[2] > 3) errors.push('reading ' + p.id);
+
+  // every kind for every item
+  const kinds = { vocab: ['en-zh', 'listen', 'zh-en', 'cloze-mc', 'type-word', 'dictation'], phrase: ['ph-en-zh', 'ph-listen', 'ph-zh-en', 'order', 'ph-type'], grammar: [null] };
+  let made = 0;
+  for (const it of C.ITEMS) for (const k of kinds[it.kind]) {
+    const q = Q.make(it, 'review', { typing: true, sound: true, box: 3, kind: k });
+    made++;
+    if (q.type === 'mc') {
+      if (q.choices.length !== 4) errors.push(`choices ${q.choices.length} ${it.id} ${q.kind}`);
+      if (new Set(q.choices).size !== q.choices.length) errors.push(`dup choices ${it.id} ${q.kind}`);
+      if (q.answer < 0) errors.push(`no answer ${it.id} ${q.kind}`);
+    } else if (q.type === 'type') {
+      if (!q.answer) errors.push(`no typed answer ${it.id}`);
+      if (Q.checkTyped(q.answer, q) !== 'right') errors.push(`typed self-check ${it.id}`);
+    } else if (q.type === 'order') {
+      if (q.tokens.join(' ') === q.answerText && q.tokens.length > 3) errors.push(`order not shuffled ${it.id}`);
+    }
+  }
+  log.push('questions made ' + made);
+  // typo tolerance
+  const tq = { answer: 'postponed', alts: ['postpone'] };
+  log.push('typed: ' + ['postponed', 'Postponed ', 'postpond', 'postpone', 'delayed'].map((v) => v + '=' + Q.checkTyped(v, tq)).join(', '));
+
+  // placement with a "550-ish" learner: right at L1 90%, L2 70%, L3 40%, L4 20%
+  const P = { 1: .9, 2: .7, 3: .4, 4: .2 };
+  const scores = [];
+  for (let r = 0; r < 30; r++) {
+    const g = T.placement();
+    let t;
+    while ((t = g.next())) g.record(Math.random() < P[t.level], t);
+    scores.push(g.result().score);
+  }
+  scores.sort((a, b) => a - b);
+  log.push('placement 550-learner scores min/med/max ' + scores[0] + '/' + scores[15] + '/' + scores[29]);
+
+  // simulate 45 days of daily sessions, learner right 85% (typing 75%)
+  store.state.onboarded = true; store.state.level = 2;
+  const day0 = store.today();
+  const rows = [];
+  for (let d = 0; d < 45; d++) {
+    offset = d * 864e5;
+    if (d % 7 === 6) continue; // skips one day a week
+    const tasks = srs.buildDaily('daily');
+    const queue = [...tasks];
+    const seen = new Set();
+    let n = 0;
+    for (let i = 0; i < queue.length; i++) {
+      const task = queue[i];
+      if (task.t === 'teach') continue;
+      if (task.t === 'read') { srs.applyReading(task.pid, Math.random() < .7); continue; }
+      const it = C.BY_ID.get(task.id);
+      const r = store.state.items[task.id];
+      const q = Q.make(it, task.mode, { typing: true, sound: true, box: r ? r.b : 0 });
+      const p = q.type === 'type' ? .75 : .85;
+      const res = Math.random() < p ? 'right' : 'wrong';
+      const first = !seen.has(task.id); seen.add(task.id);
+      srs.apply(task.id, res, first ? task.mode : 'relearn');
+      if (res !== 'right') queue.splice(i + 4, 0, { t: 'q', id: task.id, mode: 'relearn' });
+      n++;
+    }
+    store.logDay().s++;
+    srs.checkStamps();
+    const m = srs.memoryStats();
+    if (d % 5 === 0 || d === 44) rows.push(`day${d}: tasks=${tasks.length} answered=${n} due_next=${srs.dueOn(store.today() + 1)} seen=${m.seen} short=${m.short} mid=${m.mid} long=${m.long} ready=${srs.levelReadiness().ok}/${srs.levelReadiness().total} ret=${JSON.stringify(srs.retention(30))}`);
+  }
+  log.push(...rows);
+  log.push('stamps ' + Object.keys(store.state.stamps).join(','));
+  log.push('week ' + JSON.stringify(srs.weekInfo().count));
+  log.push('levelup tasks ' + T.levelUpTasks(true).map((t) => t.kind || t.t).join(','));
+  log.push('practice mice ' + srs.buildPractice(srs.CATS[1].filter).length + ' mistakes ' + srs.mistakes().length);
+  log.push('night ' + srs.buildDaily('night').length + ' quick ' + srs.buildDaily('quick').length);
+  const ex = store.exportJSON();
+  store.importJSON(ex);
+  log.push('export bytes ' + ex.length + ' reimport items ' + Object.keys(store.state.items).length);
+} catch (e) {
+  errors.push('EXC ' + e.message + '\n' + e.stack);
+}
+out.textContent = 'DONE\nERRORS(' + errors.length + '):\n' + errors.slice(0, 40).join('\n') + '\n\n' + log.join('\n');
+</script>
