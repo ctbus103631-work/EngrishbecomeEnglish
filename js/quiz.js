@@ -51,6 +51,30 @@ const blank = (s) => s.replace(/\{[^}]+\}/, '_____');
 const blankHint = (s) => s.replace(/\{([^}]+)\}/, (_, k) => k[0] + [...k.slice(1)].map((c) => (c === ' ' ? '   ' : ' _')).join(''));
 const matchCase = (form) => (w) => /^[A-Z]/.test(form) ? w[0].toUpperCase() + w.slice(1) : w[0].toLowerCase() + w.slice(1);
 
+// ── 多益 Part 2：聽問句，選回應 ──
+export const P2_KINDS = ['p2-text', 'p2-audio', 'p2-read'];
+function listenKind(box, mode, ctx) {
+  if (!ctx.sound) return 'p2-read'; // 沒開聲音：改成看文字選回應
+  if (mode === 'new' || mode === 'check' || mode === 'relearn' || box <= 2) return 'p2-text';
+  return 'p2-audio'; // 熟了以後跟正式考試一樣，回應也只用聽的
+}
+const ABC = ['A', 'B', 'C'];
+function listeningQ(it, kind) {
+  const order = shuffle([0, 1, 2]);
+  const opts = order.map((i) => it.o[i]);
+  const base = { kind, item: it, type: 'mc', answer: order.indexOf(it.a), opts, choicesEn: true };
+  if (kind === 'p2-read') {
+    return { ...base, label: '選出最適合的回應（聲音關閉中，改用看的）', main: it.q, mainEn: true, choices: opts };
+  }
+  if (kind === 'p2-text') {
+    return { ...base, label: '聽問句，選出最適合的回應', listen: true, speak: it.q, autoSpeak: true, choices: opts };
+  }
+  return {
+    ...base, label: '跟正式考試一樣：問句和三個回應都只用聽的', listen: true, speak: it.q, autoSpeak: true, audioOnly: true,
+    seq: [it.q, ...opts.map((o, i) => `${ABC[i]}. ${o}`)], choices: ABC.map((l) => `(${l})`),
+  };
+}
+
 const VOCAB_KINDS = ['en-zh', 'listen', 'zh-en', 'cloze-mc', 'type-word', 'dictation'];
 const PHRASE_KINDS = ['ph-en-zh', 'ph-listen', 'ph-zh-en', 'order', 'ph-type'];
 
@@ -91,6 +115,10 @@ function validKind(item, kind, ctx) {
 /** ctx: { typing, sound, box, kind? } */
 export function make(item, mode, ctx = {}) {
   if (item.kind === 'grammar') return grammarQ(item);
+  if (item.kind === 'listening') {
+    const ok = P2_KINDS.includes(ctx.kind) && (ctx.kind === 'p2-read' || ctx.sound);
+    return listeningQ(item, ok ? ctx.kind : listenKind(ctx.box || 0, mode, ctx));
+  }
   const kind = validKind(item, ctx.kind, ctx) ? ctx.kind : pickKind(item, ctx.box || 0, mode, ctx);
   return item.kind === 'vocab' ? vocabQ(item, kind) : phraseQ(item, kind);
 }

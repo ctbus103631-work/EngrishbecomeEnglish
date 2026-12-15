@@ -309,3 +309,52 @@ nav#tabs button.on span { filter: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* 等級徽章顏色＝對應的多益證書顏色 */
+.lvl[style*="--lv"] { border-color: var(--lv); }
+
+/* 世界旅程 */
+.card.journey {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+  color: var(--ink); font: inherit; border: 1px solid var(--line);
+}
+.card.journey .ic { font-size: 1.9rem; }
+.card.journey b { display: block; font-size: 1.05rem; }
+.card.journey small { color: var(--muted); font-size: .85rem; }
+.card.journey .go { margin-left: auto; font-size: 1.6rem; color: var(--accent); }
+.mapcard { padding: 10px 10px 12px; }
+.worldmap { width: 100%; height: auto; display: block; border-radius: 12px; background: var(--soft); }
+.worldmap .land { stroke: var(--muted); stroke-opacity: .45; stroke-linecap: round; fill: none; }
+.worldmap .arc { fill: none; stroke: var(--accent); stroke-width: .9; stroke-dasharray: 2.2 1.6; stroke-linecap: round; }
+.worldmap .pin { fill: var(--card); stroke: var(--muted); stroke-width: .8; }
+.worldmap .pin.going { stroke: var(--accent); }
+.worldmap .pin.done { fill: #d4a017; stroke: #fff; }
+.worldmap .pin.next { stroke: var(--warn); stroke-width: 1.2; animation: pulse 1.6s ease-in-out infinite; }
+.worldmap .home { fill: var(--accent); stroke: #fff; stroke-width: .8; }
+@keyframes pulse { 50% { stroke-width: 2.4; } }
+@media (prefers-reduced-motion: reduce) { .worldmap .pin.next { animation: none; } }
+.mapcard .legend i { border-radius: 50%; }
+.lg-home { background: var(--accent); } .lg-next { background: var(--card); box-shadow: inset 0 0 0 2px var(--warn); }
+.lg-going { background: var(--card); box-shadow: inset 0 0 0 2px var(--accent); } .lg-done { background: #d4a017; }
+.citylist { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.cityrow {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
+}
+.cityrow.isnext { border-color: var(--warn); }
+.cityrow .flag { font-size: 1.8rem; }
+.cityrow .cmain { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cityrow .cmain small { font-size: .8rem; }
+.cityrow .cside { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.stars { color: #d4a017; letter-spacing: 1px; white-space: nowrap; }
+.citystars { font-size: 1.6rem; margin: 6px 0; }
+.citystars.big { font-size: 2.2rem; }
+button.stamp { font: inherit; color: inherit; cursor: pointer; }
+
+/* 聽力 Part 2 */
+.p2play { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 4px 0 10px; }
+.p2play .chip { cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: .9rem; padding: 6px 12px; }
+.choices.abc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.choices.abc .choice { justify-content: center; font-size: 1.3rem; min-height: 64px; }
+.p2opt { padding: 2px 0; }
+.p2opt.ok { color: var(--good); font-weight: 600; }

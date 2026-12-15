@@ -1,9 +1,9 @@
-import { BY_ID, ITEMS, READING, READING_BY_ID, LEVELS, SCENES, TOPICS, TOPIC_BY_ID, plain } from './content.js';
+import { BY_ID, ITEMS, READING, READING_BY_ID, LEVELS, MAX_LEVEL, SCENES, TOPICS, TOPIC_BY_ID, CITIES, CITY_BY_ID, HOME, LAND, plain } from './content.js';
 import { state, save, today, logDay, dayLabel, exportJSON, importJSON, resetAll, DEFAULT_SETTINGS } from './store.js';
 import * as srs from './srs.js';
 import * as Q from './quiz.js';
 import * as T from './tests.js';
-import { speak as rawSpeak, configure, englishVoices, onVoices, canSpeak } from './speech.js';
+import { speak as rawSpeak, speakSeq as rawSpeakSeq, configure, englishVoices, onVoices, canSpeak } from './speech.js';
 
 const app = document.getElementById('app');
 const nav = document.getElementById('tabs');
@@ -12,6 +12,7 @@ const root = document.documentElement;
 let view = state.onboarded ? 'home' : 'welcome';
 let wordsFilter = { lv: 0, kind: 'vocab' };
 let tripTopic = 'flight';
+let worldCity = CITIES[0].id;
 let S = null; // 進行中的練習／測驗
 
 // ───────── helpers ─────────
@@ -26,6 +27,7 @@ function speak(text) {
   rawSpeak(text);
 }
 function sayForced(text) { configure(state.settings.voice, state.settings.rate); rawSpeak(text); }
+function speakSeq(list) { configure(state.settings.voice, state.settings.rate); rawSpeakSeq(list); }
 
 function toast(msg) {
   const el = document.createElement('div');
@@ -53,9 +55,9 @@ function render() {
   applyTheme();
   if (S) return;
   nav.hidden = view === 'welcome';
-  const sub = ['words', 'trip', 'topic'].includes(view);
-  nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === view || (sub && b.dataset.v === 'practice')));
-  const fn = { welcome: vWelcome, home: vHome, practice: vPractice, words: vWords, trip: vTrip, topic: vTopic, tests: vTests, me: vMe }[view] || vHome;
+  const parent = { words: 'practice', trip: 'world', topic: 'world', city: 'world' }[view] || view;
+  nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === parent));
+  const fn = { welcome: vWelcome, home: vHome, practice: vPractice, words: vWords, trip: vTrip, topic: vTopic, world: vWorld, city: vCity, tests: vTests, me: vMe }[view] || vHome;
   app.innerHTML = fn();
   window.scrollTo(0, 0);
 }
@@ -84,7 +86,7 @@ function dailyPhrase() {
 
 function installTip() {
   if (isStandalone() || state.settings.tipHidden) return '';
-  return `<div class="tip"><span>📲 在 Safari 點 <b>分享</b> → <b>加入主畫面</b>，就能像 App 一樣全螢幕、離線使用。</span><button class="x" data-act="hide-tip" aria-label="關閉">✕</button></div>`;
+  return `<div class="tip"><span>📲 在 Safari（或 Chrome）點 <b>分享</b> → <b>加入主畫面</b>，就能像 App 一樣全螢幕、離線使用。之後都從主畫面圖示打開，進度才會在同一個地方。</span><button class="x" data-act="hide-tip" aria-label="關閉">✕</button></div>`;
 }
 
 function vHome() {
@@ -107,7 +109,7 @@ function vHome() {
   return `
   <header class="top">
     <div><div class="eyebrow">${fmtDate()}</div><h1>今天也來一點英文</h1></div>
-    <button class="lvl" data-act="tab" data-v="tests">L${L} ${LEVELS[L].name}${state.estimate ? `<small>約 ${state.estimate} 分</small>` : ''}</button>
+    <button class="lvl" data-act="tab" data-v="tests" style="--lv:${LEVELS[L].color}">L${L} ${LEVELS[L].name}${state.estimate ? `<small>約 ${state.estimate} 分</small>` : ''}</button>
   </header>
   ${installTip()}
   <section class="card hero">
@@ -129,6 +131,8 @@ function vHome() {
         <button class="btn ghost" data-act="daily" data-type="night">🌙 睡前複習</button>
       </div>`}
   </section>
+
+  ${journeyCard()}
 
   <section class="card">
     <div class="card-h"><h3>本週</h3><span class="muted small">目標 ${wk.goal} 天 · 已達成 <b>${wk.count}</b> 天${wk.count >= wk.goal ? ' ✅' : ''}</span></div>
@@ -158,9 +162,9 @@ function vHome() {
   </section>` : ''}
 
   <section class="card">
-    <div class="card-h"><h3>${L < 4 ? `升級進度 L${L} → L${L + 1}` : 'L4 高級'}</h3><span class="muted small">${ready.ok}/${ready.total}</span></div>
-    <div class="bar"><i style="width:${pct(Math.min(1, ready.ratio / 0.6))}"></i></div>
-    <p class="muted small">${L < 4 ? (ready.ratio >= 0.6 ? '準備好了！可以去「檢測」挑戰升級考。' : `這一級的內容有 60% 撐過 3 天以上的間隔，就建議挑戰升級考。`) : '已經是最高等級，持續複習維持手感。'}</p>
+    <div class="card-h"><h3>${L < MAX_LEVEL ? `升級進度 L${L} → L${L + 1}` : `L${L} ${LEVELS[L].name}`}</h3><span class="muted small">${ready.ok}/${ready.target}</span></div>
+    <div class="bar"><i style="width:${pct(ready.ratio)}"></i></div>
+    <p class="muted small">${L < MAX_LEVEL ? (ready.ratio >= 1 ? '準備好了！可以去「檢測」挑戰升級考。' : `這一級有 ${ready.target} 個內容撐過 3 天以上的間隔，就建議挑戰升級考。`) : '已經是最高等級，持續複習維持手感。'}</p>
     ${since === null || since >= 30 ? `<button class="btn ghost wide" data-act="placement">${since === null ? '📏 做一次實力測驗' : `📏 距上次實力測驗 ${since} 天，再測一次`}</button>` : ''}
   </section>`;
 }
@@ -250,6 +254,132 @@ function showCard(it) {
   document.body.append(el);
 }
 
+// ───────── 世界旅程 ─────────
+const starsHTML = (n) => `<span class="stars" aria-label="${n} 顆星">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>`;
+
+function journeyCard() {
+  const done = CITIES.filter((c) => state.world[c.id]?.cleared).length;
+  const nx = srs.nextCity();
+  return `
+  <button class="card journey" data-act="tab" data-v="world">
+    <span class="ic">🗺️</span>
+    <span><b>世界旅程</b><small>已通關 ${done}/${CITIES.length} 個城市${nx ? ` · 下一站 ${nx.flag} ${nx.name}` : ' · 全部通關！'}</small></span>
+    <span class="go">›</span>
+  </button>`;
+}
+
+function worldMapSVG() {
+  const { lon0, lat1, step, cols, rows, bits } = LAND;
+  const raw = atob(bits);
+  let dots = '';
+  for (let i = 0; i < cols * rows; i++) {
+    if (raw.charCodeAt(i >> 3) & (1 << (i & 7))) {
+      dots += `M${((i % cols) + 0.5) * step} ${(Math.floor(i / cols) + 0.5) * step}h0`;
+    }
+  }
+  const P = (c) => [c.lon - lon0, lat1 - c.lat];
+  const route = [HOME, ...srs.clearedRoute()];
+  let arcs = '';
+  for (let i = 1; i < route.length; i++) {
+    const [x1, y1] = P(route[i - 1]);
+    const [x2, y2] = P(route[i]);
+    const lift = Math.hypot(x2 - x1, y2 - y1) * 0.25;
+    arcs += `<path class="arc" d="M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 - lift} ${x2} ${y2}"/>`;
+  }
+  const nx = srs.nextCity();
+  const pins = CITIES.map((c) => {
+    const st = srs.cityStatus(c.id);
+    const [x, y] = P(c);
+    const cls = st.cleared ? 'done' : st.seen ? 'going' : '';
+    return `<circle class="pin ${cls} ${c === nx ? 'next' : ''}" cx="${x}" cy="${y}" r="${c === nx ? 3.4 : 2.6}"><title>${c.name}</title></circle>`;
+  }).join('');
+  const [hx, hy] = P(HOME);
+  return `<svg class="worldmap" viewBox="0 0 ${cols * step} ${rows * step}" role="img" aria-label="世界旅程地圖：已通關的城市會用航線連起來">
+    <path class="land" d="${dots}" stroke-width="${step * 0.55}"/>${arcs}
+    <circle class="home" cx="${hx}" cy="${hy}" r="2.8"><title>${HOME.name}</title></circle>${pins}</svg>`;
+}
+
+function vWorld() {
+  const sts = CITIES.map((c) => [c, srs.cityStatus(c.id)]);
+  const cleared = sts.filter(([, st]) => st.cleared).length;
+  const stars = sts.reduce((m, [, st]) => m + st.stars, 0);
+  const nx = srs.nextCity();
+  return `
+  <header class="top"><div><h1>世界旅程</h1><p class="muted">從台北出發，每座城市是一關。通關的城市會在地圖上連成你的航線。</p></div></header>
+  <section class="card mapcard">
+    ${worldMapSVG()}
+    <div class="legend"><span><i class="lg-home"></i>台北</span><span><i class="lg-next"></i>下一站</span><span><i class="lg-going"></i>進行中</span><span><i class="lg-done"></i>已通關</span></div>
+    <p class="muted small">通關 <b>${cleared}</b>/${CITIES.length} 城市 · 星星 <b>${stars}</b>/${CITIES.length * 3}</p>
+  </section>
+  <ul class="citylist">${sts.map(([c, st]) => `
+    <li><button class="cityrow ${c === nx ? 'isnext' : ''}" data-act="city" data-c="${c.id}">
+      <span class="flag">${c.flag}</span>
+      <span class="cmain"><b>${c.name}</b> <small class="muted">${c.en}</small><small>${c.theme}</small>
+        <small class="muted">學過 ${st.seen}/${st.total}${st.best ? ` · 最佳 ${pct(st.best)}` : ''}</small></span>
+      <span class="cside">${c === nx && !st.cleared ? '<span class="chip">下一站</span>' : ''}${starsHTML(st.stars)}</span>
+    </button></li>`).join('')}
+  </ul>
+  <p class="muted small">⭐ 規則：★ 城市挑戰答對 80% 通關 · ★★ 這站內容全部撐過 3 天 · ★★★ 全部「長期記住」（隔一週還會）。第三顆星只能靠時間和複習拿到。</p>
+  <button class="tripbar" data-act="tab" data-v="trip">
+    <span class="ic">🧳</span><span><b>依場合練習</b><small>機場、海關、轉機、住宿、餐廳、購物…10 個場合・附「給對方看」小抄</small></span><span class="go">›</span>
+  </button>`;
+}
+
+function vCity() {
+  const c = CITY_BY_ID[worldCity] || CITIES[0];
+  const st = srs.cityStatus(c.id);
+  const list = ITEMS.filter(srs.cityFilter(c.id)).sort((a, b) => (a.kind === b.kind ? a.lv - b.lv : a.kind === 'phrase' ? -1 : 1));
+  const row = (it) => {
+    const [cls, label] = statusOf(it.id);
+    const en = it.kind === 'phrase' ? plain(it.en) : it.w;
+    const main = it.kind === 'phrase' ? `<span class="en">${hl(it.en)}</span>` : `<b class="en">${esc(it.w)}</b> <small class="muted">${esc(it.pos)}</small>`;
+    return `<li><span class="dot ${cls}" title="${label}"></span>
+      <button class="wl showbtn" data-act="show" data-id="${esc(it.id)}">${main}<div class="muted small">${esc(it.zh)}</div></button>${spk(en, 'sm')}</li>`;
+  };
+  const ready = st.seen === st.total;
+  return `
+  <header class="top"><div><button class="back" data-act="tab" data-v="world">‹ 世界旅程</button><h1>${c.flag} ${c.name}</h1><p class="muted">${c.en} · ${c.theme}</p></div></header>
+  <section class="card">
+    <p>${c.intro}</p>
+    <div class="citystars">${starsHTML(st.stars)}</div>
+    <div class="bar"><i style="width:${pct(st.total ? st.seen / st.total : 0)}"></i></div>
+    <p class="muted small">學過 ${st.seen}/${st.total} · 長期記住 ${st.long}${st.best ? ` · 挑戰最佳 ${pct(st.best)}` : ''}</p>
+    <button class="btn big" data-act="city-learn">${st.seen ? '繼續學這一站' : '開始學這一站'}（約 10 題）</button>
+    <button class="btn wide ${ready ? '' : 'ghost'}" data-act="city-exam">🎫 城市挑戰（10 題，80% 通關）</button>
+    <p class="muted small">${ready ? '這站都學過了，去挑戰吧！' : '覺得自己會的話，也可以直接挑戰。'}</p>
+  </section>
+  <p class="muted small">📒 小抄：點句子會放大顯示，可以直接拿給對方看；按 🔊 讓手機唸出來。</p>
+  <ul class="wlist">${list.map(row).join('')}</ul>`;
+}
+
+function startCityExam(c) {
+  startSession({
+    title: `🎫 ${c.name}挑戰`, exam: true, tasks: srs.cityExamTasks(c.id, state.settings.typing),
+    onFinish: (s) => {
+      const acc = s.n ? s.right / s.n : 0;
+      const before = srs.cityStatus(c.id).stars;
+      const first = s.n >= 8 && srs.recordCity(c.id, acc);
+      const st = srs.cityStatus(c.id);
+      const fresh = srs.checkStamps();
+      save();
+      const nx = srs.nextCity();
+      return `
+      <section class="card center summary">
+        <div class="hero-emoji">${st.cleared ? c.flag : '💪'}</div>
+        <h2>${first ? `${c.name}通關！` : st.cleared ? `${c.name}挑戰完成` : '還差一點'}</h2>
+        <div class="citystars big">${starsHTML(st.stars)}</div>
+        <p>答對 ${s.right}/${s.n}（${pct(acc)}）${acc >= 0.8 ? '' : '，需要 80%'}</p>
+        ${st.stars > before && !first ? '<p>⭐ 拿到新的星星！</p>' : ''}
+        ${st.cleared && st.stars < 3 ? `<p class="muted small">${st.stars === 1 ? '下一顆星：這站內容全部撐過 3 天。' : '最後一顆星：這站內容全部「長期記住」（隔一週還會）。'}每天的複習會幫你累積。</p>` : ''}
+        ${!st.cleared ? '<p class="muted">先「學這一站」，答錯的會排進複習，幾天後再來挑戰。</p>' : ''}
+        ${stampsHTML(fresh)}
+        ${first && nx ? `<button class="btn big" data-act="city" data-c="${nx.id}">✈️ 下一站：${nx.flag} ${nx.name}</button>` : ''}
+        <button class="btn ${first && nx ? 'ghost wide' : 'big'}" data-act="tab" data-v="world">回世界地圖</button>
+      </section>`;
+    },
+  });
+}
+
 function statusOf(id) {
   const r = state.items[id];
   if (!r) return ['s0', '未學'];
@@ -268,14 +398,17 @@ function vWords() {
       return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><b class="en">${esc(it.w)}</b> <small class="muted">${esc(it.pos)}</small><div class="muted small">${esc(it.zh)}</div></div>${spk(it.w, 'sm')}</li>`;
     }
     if (it.kind === 'phrase') {
-      return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${hl(it.en)}</span><div class="muted small">${esc(it.zh)} · ${it.topic ? TOPIC_BY_ID[it.topic].name : SCENES[it.scene]}</div></div>${spk(plain(it.en), 'sm')}</li>`;
+      return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${hl(it.en)}</span><div class="muted small">${esc(it.zh)} · ${it.topic ? TOPIC_BY_ID[it.topic].name : it.city ? CITY_BY_ID[it.city].name : SCENES[it.scene]}</div></div>${spk(plain(it.en), 'sm')}</li>`;
+    }
+    if (it.kind === 'listening') {
+      return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${esc(it.q)}</span><div class="en small">→ ${esc(it.o[it.a])}</div></div>${spk(it.q, 'sm')}</li>`;
     }
     return `<li><span class="dot ${cls}" title="${label}"></span><div class="wl"><span class="en">${esc(it.q.replace('___', it.o[it.a]))}</span><div class="muted small">${esc(it.zh)}</div></div></li>`;
   }).join('');
   return `
   <header class="top"><div><button class="back" data-act="tab" data-v="practice">‹ 練習</button><h1>詞庫</h1></div></header>
-  <div class="chips">${chips([['vocab', '單字'], ['phrase', '句子'], ['grammar', '文法']], 'kind', kind)}</div>
-  <div class="chips">${chips([[0, '全部'], [1, 'L1'], [2, 'L2'], [3, 'L3'], [4, 'L4']], 'lv', lv)}</div>
+  <div class="chips">${chips([['vocab', '單字'], ['phrase', '句子'], ['grammar', '文法'], ['listening', '聽力']], 'kind', kind)}</div>
+  <div class="chips">${chips([[0, '全部'], [1, 'L1'], [2, 'L2'], [3, 'L3'], [4, 'L4'], [5, 'L5']], 'lv', lv)}</div>
   <div class="legend"><span><i class="s0"></i>未學</span><span><i class="s1"></i>短期</span><span><i class="s2"></i>鞏固中</span><span><i class="s3"></i>長期記住</span></div>
   <ul class="wlist">${rows || '<li class="muted">沒有項目</li>'}</ul>`;
 }
@@ -295,12 +428,12 @@ function vTests() {
     <button class="btn wide" data-act="placement">開始測驗（約 12 分鐘）</button>
   </section>
   <section class="card">
-    <div class="card-h"><h3>🎓 升級考 ${L < 4 ? `L${L} → L${L + 1}` : ''}</h3></div>
-    ${L < 4 ? `
-      <p>考這一級學過的內容（含拼字、排句子）＋文法＋一篇閱讀，<b>答對 80%</b> 升級。</p>
-      <div class="bar"><i style="width:${pct(Math.min(1, ready.ratio / 0.6))}"></i></div>
-      <p class="muted small">準備度：L${L} 內容有 ${ready.ok}/${ready.total} 個撐過 3 天以上（建議達到 60%，也可以先試試看）。</p>
-      <button class="btn wide ${ready.ratio >= 0.6 ? '' : 'ghost'}" data-act="levelup">挑戰升級考（15 題左右）</button>`
+    <div class="card-h"><h3>🎓 升級考 ${L < MAX_LEVEL ? `L${L} → L${L + 1}` : ''}</h3></div>
+    ${L < MAX_LEVEL ? `
+      <p>考這一級學過的內容（含拼字、排句子）＋文法＋聽力＋一篇閱讀，<b>答對 80%</b> 升級。</p>
+      <div class="bar"><i style="width:${pct(ready.ratio)}"></i></div>
+      <p class="muted small">準備度：L${L} 有 ${ready.ok}/${ready.target} 個內容撐過 3 天以上（L${L} 共 ${ready.total} 個；達到目標就建議挑戰，也可以先試試看）。</p>
+      <button class="btn wide ${ready.ratio >= 1 ? '' : 'ghost'}" data-act="levelup">挑戰升級考（15 題左右）</button>`
     : '<p>你已經在最高等級了。持續每天複習，並用實力測驗追蹤分數。</p>'}
   </section>
   <section class="card">
@@ -341,6 +474,13 @@ function vMe() {
     <div class="stamps">${srs.STAMPS.map((st) => {
       const got = state.stamps[st.id];
       return `<div class="stamp ${got ? 'got' : ''}"><span>${st.icon}</span><b>${st.name}</b><small>${got ? dayLabel(got) : st.desc}</small></div>`;
+    }).join('')}</div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h3>🌏 世界旅程</h3><span class="muted small">通關 ${CITIES.filter((c) => state.world[c.id]?.cleared).length}/${CITIES.length}</span></div>
+    <div class="stamps">${CITIES.map((c) => {
+      const st = srs.cityStatus(c.id);
+      return `<button class="stamp ${st.cleared ? 'got' : ''}" data-act="city" data-c="${c.id}"><span>${c.flag}</span><b>${c.name}</b><small>${st.cleared ? starsHTML(st.stars) : '未通關'}</small></button>`;
     }).join('')}</div>
   </section>
   <section class="card">
@@ -403,7 +543,7 @@ function nextTask() {
     const it = BY_ID.get(task.id);
     if (state.settings.autoSpeak) speak(it.kind === 'vocab' ? it.w : plain(it.en));
   } else if (task.q.autoSpeak && (state.settings.autoSpeak || task.q.listen)) {
-    speak(task.q.speak);
+    if (task.q.seq) { if (state.settings.sound) speakSeq(task.q.seq); } else speak(task.q.speak);
   }
 }
 
@@ -456,13 +596,16 @@ function orderHTML(q) {
 function qHTML(q) {
   let h = `<div class="qlabel">${esc(q.label)}</div>`;
   if (q.passage) h += `<details class="passage" open><summary>${esc(q.title)}</summary><div class="ptext en">${esc(q.passage)}</div></details>`;
-  if (q.listen) h += `<button class="listen" data-act="say" data-text="${esc(q.speak)}" data-force="1">🔊<span>再聽一次</span></button>`;
+  if (q.seq) {
+    h += `<button class="listen" data-act="say-seq">🔊<span>全部再聽一次</span></button>`;
+    h += `<div class="p2play">${q.seq.map((t, i) => `<button class="chip" data-act="say" data-text="${esc(t)}">${i ? '▶ ' + 'ABC'[i - 1] : '▶ 問句'}</button>`).join('')}</div>`;
+  } else if (q.listen) h += `<button class="listen" data-act="say" data-text="${esc(q.speak)}" data-force="1">🔊<span>再聽一次</span></button>`;
   else if (q.main) h += `<div class="qmain ${q.mainEn ? 'en' : ''} ${q.passage ? 'qread' : ''}">${esc(q.main)} ${q.mainEn && q.speak ? spk(q.speak) : ''}</div>`;
   if (q.sub) h += `<div class="muted center">${esc(q.sub)}</div>`;
   if (q.sentence) h += `<div class="sentence en">${esc(q.sentence)}</div>`;
   if (q.hint) h += `<details class="hint"><summary>中文提示</summary>${esc(q.hint)}</details>`;
   if (q.type === 'mc') {
-    h += `<div class="choices ${q.choicesEn ? 'en' : ''}">${q.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><kbd>${i + 1}</kbd>${esc(c)}</button>`).join('')}</div>`;
+    h += `<div class="choices ${q.choicesEn ? 'en' : ''} ${q.audioOnly ? 'abc' : ''}">${q.choices.map((c, i) => `<button class="choice" data-act="choose" data-i="${i}"><kbd>${i + 1}</kbd>${esc(c)}</button>`).join('')}</div>`;
   } else if (q.type === 'type') {
     h += `<form class="typeform" data-form="type">
       <input class="type en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="輸入英文">
@@ -483,6 +626,11 @@ function explainHTML(task) {
   if (it.kind === 'vocab') {
     return `<div class="mini"><div><b class="en">${esc(it.w)}</b> ${spk(it.w, 'sm')} <small class="muted">${esc(it.pos)}</small> ${esc(it.zh)}</div>
       <div class="en">${hl(it.ex)} ${spk(plain(it.ex), 'sm')}</div><div class="muted small">${esc(it.exZh)}</div></div>`;
+  }
+  if (it.kind === 'listening') {
+    return `<div class="mini"><div class="en"><b>Q：</b>${esc(it.q)} ${spk(it.q, 'sm')}</div>
+      ${q.opts.map((o, i) => `<div class="en p2opt ${i === q.answer ? 'ok' : ''}">${'ABC'[i]}. ${esc(o)}${i === q.answer ? ' ✓' : ''}</div>`).join('')}
+      <div class="muted small">${esc(it.zh)}</div></div>`;
   }
   if (it.kind === 'phrase') {
     return `<div class="mini"><div class="en">${hl(it.en)} ${spk(plain(it.en), 'sm')}</div><div class="muted small">${esc(it.zh)}</div></div>`;
@@ -585,7 +733,7 @@ function stampsHTML(list) {
 
 // ───────── tests ─────────
 function startPlacement() {
-  const gen = T.placement({ sound: state.settings.sound && canSpeak, typing: state.settings.typing });
+  const gen = T.placement({ sound: state.settings.sound && canSpeak(), typing: state.settings.typing });
   startSession({
     title: '實力測驗', gen, exam: true,
     onFinish: () => {
@@ -608,7 +756,7 @@ function startPlacement() {
         <p class="muted">最可能落在 <b>${res.score}</b> 分左右（答對 ${res.n} 題中的 ${Math.round(res.acc * res.n)} 題）</p>
         <p class="muted small">已扣掉「用猜的也會對」的機率，題目也盡量挑你還沒在 App 學過的，所以分數不會因為背過題目而灌水。這不是正式成績：真正的多益有一半是聽力，這裡只測了幾題。</p>
         <div class="stats3">${parts}</div>
-        <p>建議等級：<b>L${res.suggested} ${LEVELS[res.suggested].name}</b>（${LEVELS[res.suggested].band}）</p>
+        <p>建議等級：<b>L${res.suggested} ${LEVELS[res.suggested].name}</b>（${LEVELS[res.suggested].band}，相當於${LEVELS[res.suggested].cert}）</p>
         ${first ? `<p class="muted">已從 L${state.level} 開始。比這級簡單的內容會用「快速抽考」帶過，會的就跳過。</p>` : ''}
         ${!first && diff ? `<p class="muted">你目前在 L${state.level}。</p><button class="btn ghost wide" data-act="setlevel" data-l="${res.suggested}">改到 L${res.suggested}</button>` : ''}
         ${stampsHTML(fresh)}
@@ -621,12 +769,12 @@ function startPlacement() {
 function startLevelUp() {
   const from = state.level;
   startSession({
-    title: `升級考 L${from}`, exam: true, tasks: T.levelUpTasks(state.settings.typing),
+    title: `升級考 L${from}`, exam: true, tasks: T.levelUpTasks(state.settings.typing, state.settings.sound && canSpeak()),
     onFinish: (s) => {
       const acc = s.n ? s.right / s.n : 0;
       const passed = acc >= 0.8 && s.n >= 8;
       state.tests.push({ day: today(), kind: 'levelup', from, passed, acc });
-      if (passed && state.level < 4) state.level = from + 1;
+      if (passed && state.level < MAX_LEVEL) state.level = from + 1;
       const fresh = srs.checkStamps();
       save();
       return `
@@ -660,6 +808,13 @@ const actions = {
     startSession({ title: '加碼學習', tasks: srs.interleave([], srs.pickNew(5, 0)), empty: '目前等級的新內容都學過了！' });
   },
   topic(el) { tripTopic = el.dataset.t; view = 'topic'; render(); },
+  'say-seq'() { if (S?.cur?.q?.seq) speakSeq(S.cur.q.seq); },
+  city(el) { worldCity = el.dataset.c; view = 'city'; render(); },
+  'city-learn'() {
+    const c = CITY_BY_ID[worldCity];
+    startSession({ title: `${c.flag} ${c.name}`, tasks: srs.buildPractice(srs.cityFilter(c.id), 10, true) });
+  },
+  'city-exam'() { startCityExam(CITY_BY_ID[worldCity]); },
   'topic-practice'() {
     const t = TOPIC_BY_ID[tripTopic];
     startSession({ title: `${t.icon} ${t.name}`, tasks: srs.buildPractice(topicFilter(t.id), 10, true) });

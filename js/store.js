@@ -33,6 +33,7 @@ function fresh() {
     estimate: null,
     tests: [],
     items: {},
+    world: {},
     reading: {},
     log: {},
     stamps: {},
@@ -43,11 +44,11 @@ function fresh() {
 function normalize(s) {
   const out = { ...fresh(), ...s };
   out.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
-  for (const k of ['items', 'reading', 'log', 'stamps']) {
+  for (const k of ['items', 'reading', 'log', 'stamps', 'world']) {
     out[k] = s[k] && typeof s[k] === 'object' && !Array.isArray(s[k]) ? s[k] : {};
   }
   if (!Array.isArray(out.tests)) out.tests = [];
-  out.level = Math.min(4, Math.max(1, Number(out.level) || 1));
+  out.level = Math.min(5, Math.max(1, Number(out.level) || 1));
   return out;
 }
 

@@ -6,7 +6,7 @@
 // 「長期記住」＝ b ≥ 4：代表隔了 7 天以上還答對（而且那時的題型是要自己拼出來的）。
 // 提前練習（還沒到期）答對不加分，答錯會退一盒，避免「當下會」被誤算成學會。
 import { state, today, logDay, weekday } from './store.js';
-import { ITEMS, BY_ID, READING } from './content.js';
+import { ITEMS, BY_ID, READING, CITIES, CITY_BY_ID } from './content.js';
 
 export const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];
 export const MAX_BOX = INTERVALS.length - 1;
@@ -87,6 +87,8 @@ export function applyReading(pid, right) {
 }
 
 const ALL = () => true;
+/** 每日任務挑新內容時不拿城市關卡的內容（那些留給「世界旅程」去闖關）。 */
+const DAILY_NEW = (it) => !it.city;
 
 export function dueList(filter = ALL, day = today()) {
   return Object.entries(state.items)
@@ -98,7 +100,7 @@ export const dueOn = (day) => dueList(ALL, day).length;
 
 const FOCUS = {
   balanced: {},
-  toeic: { b: 2, g: 2, e: 1.5 },
+  toeic: { b: 2, g: 2, e: 1.5, l: 2 },
   travel: { v: 3 },
   mice: { m: 2.5, e: 2 },
 };
@@ -151,7 +153,7 @@ export function interleave(reviews, news) {
   news.forEach((n, i) => {
     const pos = Math.min(out.length, Math.round(((i + 1) * reviews.length) / (news.length + 1)) + i * 2);
     const item = BY_ID.get(n.id);
-    if (n.mode === 'check' || item.kind === 'grammar') {
+    if (n.mode === 'check' || item.kind === 'grammar' || item.kind === 'listening') {
       out.splice(pos, 0, { t: 'q', id: n.id, mode: n.mode });
     } else {
       out.splice(pos, 0, { t: 'teach', id: n.id });
@@ -194,7 +196,7 @@ export function buildDaily(type) {
       .slice(0, 10)
       .map(([id]) => ({ t: 'q', id, mode: 'practice' }));
   }
-  const tasks = interleave(reviews, pickNew(cfg.nw, cfg.chk));
+  const tasks = interleave(reviews, pickNew(cfg.nw, cfg.chk, DAILY_NEW));
   if (cfg.read && tasks.length) {
     const p = pickReading();
     if (p) tasks.push(...p.qs.map((_, qi) => ({ t: 'read', pid: p.id, qi })));
@@ -206,7 +208,8 @@ export const CATS = [
   { id: 'travel', icon: '✈️', name: '旅遊英文', desc: '所有旅遊單字與句子', filter: (it) => it.tag === 'v' },
   { id: 'mice', icon: '🎪', name: '會展英文', desc: '攤位接待・現場溝通', filter: (it) => (it.kind === 'phrase' && it.scene === 'mice') || (it.kind === 'vocab' && it.tag === 'm') },
   { id: 'email', icon: '✉️', name: '商務書信', desc: 'Email 常用句', filter: (it) => it.kind === 'phrase' && it.scene === 'email' },
-  { id: 'vocab', icon: '📘', name: '多益單字', desc: '依等級出題', filter: (it) => it.kind === 'vocab' && !it.topic },
+  { id: 'vocab', icon: '📘', name: '多益單字', desc: '依等級出題', filter: (it) => it.kind === 'vocab' && !it.topic && !it.city },
+  { id: 'listening', icon: '🎧', name: '聽力 Part 2', desc: '聽問句，選回應', filter: (it) => it.kind === 'listening' },
   { id: 'grammar', icon: '🧩', name: '文法快問', desc: 'Part 5 題型', filter: (it) => it.kind === 'grammar' },
 ];
 
@@ -278,9 +281,11 @@ export function retention(days = 30) {
 /** 升級準備度：目前等級的單字與句子，有幾成已撐過 3 天以上的間隔（b ≥ 3）。 */
 export function levelReadiness(L = state.level) {
   // 獨旅情境另外計算，不影響多益等級的升級進度
-  const items = ITEMS.filter((it) => it.lv === L && it.kind !== 'grammar' && !it.topic);
+  const items = ITEMS.filter((it) => it.lv === L && (it.kind === 'vocab' || it.kind === 'phrase') && !it.topic && !it.city);
   const ok = items.filter((it) => (state.items[it.id]?.b || 0) >= 3).length;
-  return { ok, total: items.length, ratio: items.length ? ok / items.length : 1 };
+  // 每一級的內容很多（數百個），所以目標是「60%，但最多 200 個」撐過 3 天以上，不用全部學完才能升級。
+  const target = Math.max(1, Math.min(Math.round(items.length * 0.6), 200));
+  return { ok, total: items.length, target, ratio: Math.min(1, ok / target) };
 }
 
 const isActive = (l) => !!l && (l.s >= 1 || l.a >= 10);
@@ -330,24 +335,28 @@ export function totals() {
 
 export const STAMPS = [
   { id: 'start', icon: '🛫', name: '出發', desc: '完成第一次練習', test: (c) => c.s >= 1 },
-  { id: 'tokyo', icon: '🗼', name: '東京', desc: '長期記住 20 個', test: (c) => c.long >= 20 },
-  { id: 'kyoto', icon: '⛩️', name: '京都', desc: '長期記住 50 個', test: (c) => c.long >= 50 },
-  { id: 'osaka', icon: '🏯', name: '大阪', desc: '長期記住 100 個', test: (c) => c.long >= 100 },
-  { id: 'london', icon: '💂', name: '倫敦', desc: '長期記住 150 個', test: (c) => c.long >= 150 },
-  { id: 'paris', icon: '🥐', name: '巴黎', desc: '長期記住 200 個', test: (c) => c.long >= 200 },
-  { id: 'rome', icon: '🏛️', name: '羅馬', desc: '長期記住 300 個', test: (c) => c.long >= 300 },
+  // id 沿用舊的（已拿到的印章不會不見），名稱改成記憶里程碑，城市留給「世界旅程」
+  { id: 'tokyo', icon: '🌱', name: '發芽', desc: '長期記住 20 個', test: (c) => c.long >= 20 },
+  { id: 'kyoto', icon: '🌿', name: '長葉', desc: '長期記住 50 個', test: (c) => c.long >= 50 },
+  { id: 'osaka', icon: '🌳', name: '成樹', desc: '長期記住 100 個', test: (c) => c.long >= 100 },
+  { id: 'london', icon: '🏞️', name: '成林', desc: '長期記住 300 個', test: (c) => c.long >= 300 },
+  { id: 'paris', icon: '⛰️', name: '登山', desc: '長期記住 600 個', test: (c) => c.long >= 600 },
+  { id: 'rome', icon: '🏔️', name: '攻頂', desc: '長期記住 1000 個', test: (c) => c.long >= 1000 },
+  { id: 'world3', icon: '🧳', name: '背包客', desc: '世界旅程通關 3 個城市', test: (c) => c.cities >= 3 },
+  { id: 'world8', icon: '🌏', name: '環遊世界', desc: '世界旅程通關 8 個城市', test: (c) => c.cities >= 8 },
   { id: 'week1', icon: '📅', name: '規律旅人', desc: '達成一次每週目標', test: (c) => c.weeks >= 1 },
   { id: 'week4', icon: '🧭', name: '長途旅人', desc: '累計 4 週達成目標', test: (c) => c.weeks >= 4 },
   { id: 'lv2', icon: '🎫', name: '展場通行證', desc: '到達 L2 進階', test: (c) => c.level >= 2 },
   { id: 'lv3', icon: '🪪', name: '參展商證', desc: '到達 L3 中高', test: (c) => c.level >= 3 },
   { id: 'lv4', icon: '🎤', name: '大會講者', desc: '到達 L4 高級', test: (c) => c.level >= 4 },
+  { id: 'lv5', icon: '🏅', name: '金色證書', desc: '到達 L5 金色', test: (c) => c.level >= 5 },
   { id: 'typist', icon: '⌨️', name: '打字達人', desc: '拼字題答對 50 次', test: (c) => c.ty >= 50 },
   { id: 'night', icon: '🌙', name: '夜讀者', desc: '完成 7 次睡前複習', test: (c) => c.nt >= 7 },
   { id: 'reader', icon: '📰', name: '讀報人', desc: '閱讀題答對 20 題', test: (c) => c.readCorrect >= 20 },
 ];
 
 export function checkStamps() {
-  const c = { ...totals(), long: memoryStats().long, weeks: weeksMet(), level: state.level };
+  const c = { ...totals(), long: memoryStats().long, weeks: weeksMet(), level: state.level, cities: Object.values(state.world).filter((w) => w.cleared).length };
   const fresh = [];
   for (const st of STAMPS) {
     if (!state.stamps[st.id] && st.test(c)) {
@@ -357,3 +366,50 @@ export function checkStamps() {
   }
   return fresh;
 }
+
+// ───────── 世界旅程 ─────────
+export const cityFilter = (id) => (it) => it.city === id;
+
+/**
+ * 每個城市最多 3 顆星：
+ * ★ 城市挑戰答對 80% 以上（通關）
+ * ★★ 通關，而且這站的內容全部「鞏固中」以上（撐過 3 天）
+ * ★★★ 通關，而且全部「長期記住」（隔一週還會）——騙不了人
+ */
+export function cityStatus(id) {
+  const m = memoryStats(cityFilter(id));
+  const w = state.world[id] || {};
+  const stars = !w.cleared ? 0 : m.long === m.total ? 3 : m.mid + m.long === m.total ? 2 : 1;
+  return { ...m, stars, best: w.best || 0, cleared: w.cleared || 0, order: w.order || 0 };
+}
+
+/** 通關順序（畫航線用）。 */
+export function clearedRoute() {
+  return CITIES.filter((c) => state.world[c.id]?.cleared)
+    .sort((a, b) => state.world[a.id].order - state.world[b.id].order);
+}
+
+/** 建議的下一站：還沒通關、照路線順序的第一個。 */
+export const nextCity = () => CITIES.find((c) => !state.world[c.id]?.cleared) || null;
+
+/** 記錄城市挑戰成績。回傳是否第一次通關。 */
+export function recordCity(id, acc) {
+  const w = state.world[id] || (state.world[id] = {});
+  w.best = Math.max(w.best || 0, acc);
+  if (acc >= 0.8 && !w.cleared) {
+    w.cleared = today();
+    w.order = Object.values(state.world).filter((x) => x.cleared).length;
+    return true;
+  }
+  return false;
+}
+
+/** 城市挑戰：這站的內容 10 題，題型偏難（填空、拼字、排句、看中文選英文）。 */
+export function cityExamTasks(id, typing) {
+  const items = shuffle(ITEMS.filter(cityFilter(id))).slice(0, 10);
+  const vk = ['cloze-mc', 'zh-en', typing ? 'type-word' : 'cloze-mc'];
+  const pk = ['ph-zh-en', 'order', typing ? 'ph-type' : 'ph-zh-en', 'ph-en-zh'];
+  let vi = 0, pi = 0;
+  return items.map((it) => ({ t: 'q', id: it.id, mode: 'practice', kind: it.kind === 'vocab' ? vk[vi++ % vk.length] : pk[pi++ % pk.length] }));
+}
+export { CITY_BY_ID };

@@ -1,16 +1,23 @@
 import { VOCAB as V1, PHRASES, GRAMMAR as G1, READING as R1 } from './data.js';
 import { VOCAB_MORE, GRAMMAR_MORE, READING_MORE } from './data-toeic.js';
+import { WORDS } from './words/index.js';
+import { PART2 } from './data-listening.js';
+import { CITIES as RAW_CITIES, HOME, LAND } from './data-world.js';
 
-const VOCAB = [...V1, ...VOCAB_MORE];
+const VOCAB = [...V1, ...VOCAB_MORE, ...WORDS];
 const GRAMMAR = [...G1, ...GRAMMAR_MORE];
 const RAW_READING = [...R1, ...READING_MORE];
 
+// 多益沒有 L1–L5 這種官方分級，官方證書是依分數分成 5 種顏色（橘 10–215、棕 220–465、綠 470–725、藍 730–855、金 860–990）。
+// App 的等級邊界對齊證書顏色，綠色證書範圍很寬，所以拆成兩級。
 export const LEVELS = {
-  1: { name: '基礎', band: '約 300–450 分' },
-  2: { name: '進階', band: '約 450–600 分' },
-  3: { name: '中高', band: '約 600–750 分' },
-  4: { name: '高級', band: '約 750–860+ 分（金色證書）' },
+  1: { name: '基礎', band: '約 465 分以下', cert: '棕色證書', color: '#a1887f' },
+  2: { name: '進階', band: '約 470–595 分', cert: '綠色證書（前段）', color: '#43a047' },
+  3: { name: '中高', band: '約 600–725 分', cert: '綠色證書（後段）', color: '#2e7d32' },
+  4: { name: '高級', band: '約 730–855 分', cert: '藍色證書', color: '#1e88e5' },
+  5: { name: '金色', band: '約 860 分以上', cert: '金色證書', color: '#d4a017' },
 };
+export const MAX_LEVEL = 5;
 
 export const SCENES = { travel: '旅遊會話', mice: '會展英文', email: '商務書信' };
 const SCENE_TAG = { travel: 'v', mice: 'm', email: 'e' };
@@ -58,6 +65,18 @@ for (const [en, zh, scene, lv, topic] of PHRASES) {
 }
 for (const [q, o, a, zh, lv] of GRAMMAR) {
   add({ id: 'g:' + hash(q), kind: 'grammar', q, o, a, zh, lv, tag: 'g' });
+}
+// 多益 Part 2：聽問句，選回應（三選一）
+for (const [q, o, a, zh, lv] of PART2) {
+  add({ id: 'l:' + hash(q), kind: 'listening', q, o, a, zh, lv, tag: 'l' });
+}
+// 世界旅程：每個城市一關
+export const CITIES = RAW_CITIES;
+export const CITY_BY_ID = Object.fromEntries(CITIES.map((c) => [c.id, c]));
+export { HOME, LAND };
+for (const c of CITIES) {
+  for (const [en, zh, lv] of c.phrases) add({ id: 'p:' + hash(en), kind: 'phrase', en, zh, scene: 'travel', lv, tag: 'v', city: c.id });
+  for (const [w, pos, zh, ex, exZh, lv] of c.words) add({ id: 'v:' + w, kind: 'vocab', w, pos, zh, ex, exZh, lv, tag: 'v', city: c.id });
 }
 
 export const READING = RAW_READING;

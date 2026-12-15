@@ -379,14 +379,14 @@ export const GRAMMAR_MORE = [
   ["The new printer is ___ than the old one.", ["fast", "faster", "fastest", "more fast"], 1, "than 前面用比較級；單音節形容詞加 -er。", 2],
   ["Ms. Wang has worked here ___ 2019.", ["for", "since", "from", "at"], 1, "現在完成式＋since＋起始時間點；for 接一段時間。", 2],
   ["The hotel ___ by a famous architect.", ["designed", "was designed", "is designing", "has designed"], 1, "飯店是「被設計」的，用被動語態 be + p.p.。", 2],
-  ["Could you tell me ___ the meeting room is?", ["where", "what", "which", "who"], 0, "間接問句問地點用 where，語序為主詞＋動詞。", 2],
-  ["We have ___ information about the new product yet.", ["few", "a few", "little", "many"], 2, "information 不可數，用 little / much；few 接可數名詞。", 2],
+  ["Could you tell me ___ the meeting room is? I think I'm lost.", ["where", "what", "which", "who"], 0, "迷路了，是在問地點；間接問句問地點用 where，語序為主詞＋動詞。", 2],
+  ["We have very ___ information about the new product.", ["few", "a few", "little", "many"], 2, "information 不可數，用 little；few、a few、many 接可數名詞。", 2],
   ["As soon as the guests ___, we will serve dinner.", ["arrive", "will arrive", "arrived", "arriving"], 0, "時間副詞子句（as soon as / when / after）用現在式代替未來式。", 2],
   ["Neither the manager ___ the assistant was at the office.", ["or", "nor", "and", "but"], 1, "neither A nor B：A 和 B 都不。", 2],
   ["The conference room is available ___ 2 p.m. and 4 p.m.", ["among", "between", "from", "within"], 1, "between A and B：在 A 和 B 之間。", 2],
   ["Mr. Lin is responsible ___ ordering office supplies.", ["to", "of", "for", "with"], 2, "be responsible for：負責…。", 2],
   ["Please ___ me know if you have any questions.", ["let", "make", "allow", "give"], 0, "let + 受詞 + 原形動詞：讓某人…。", 2],
-  ["The store will be closed ___ the holidays.", ["while", "during", "for", "when"], 1, "during + 名詞；while + 子句。", 2],
+  ["The store will be closed ___ the holidays.", ["while", "during", "when", "although"], 1, "during + 名詞；while + 子句。", 2],
   ["She is interested ___ joining the marketing team.", ["in", "on", "at", "for"], 0, "be interested in + V-ing。", 2],
   ["This is the ___ hotel I have ever stayed in.", ["good", "better", "best", "well"], 2, "have ever + p.p. 常搭配最高級。", 2],
   // L3
@@ -418,7 +418,7 @@ export const GRAMMAR_MORE = [
   ["The supplier's prices are ___ competitive than those of its rivals.", ["much more", "very more", "most", "so much"], 0, "比較級前加強語氣用 much / far / even，不能用 very。", 4],
   ["Should you have any questions, please ___ hesitate to contact us.", ["not", "don't", "no", "won't"], 1, "Should you have… 是 If you should have… 的倒裝；主句用祈使句 don't hesitate。", 4],
   ["The number of international attendees ___ increased sharply.", ["have", "has", "are", "were"], 1, "The number of + 複數名詞，主詞是 number，動詞用單數。", 4],
-  ["Hardly ___ the meeting started when the fire alarm went off.", ["has", "had", "did", "was"], 1, "Hardly had + 主詞 + p.p. … when …：一…就…（倒裝）。", 4],
+  ["Hardly ___ the meeting started when the fire alarm went off.", ["has", "had", "did", "does"], 1, "Hardly had + 主詞 + p.p. … when …：一…就…（倒裝）。", 4],
   ["It is essential that every exhibitor ___ the safety rules.", ["follow", "follows", "followed", "will follow"], 0, "It is essential / important that + 主詞 + 原形動詞。", 4],
   ["The renovation will be completed ___ schedule.", ["ahead of", "in advance", "prior", "before of"], 0, "ahead of schedule：比預定提早。", 4],
   ["We need someone ___ experience includes large-scale events.", ["who", "whose", "which", "that"], 1, "whose experience：他的經驗（所有格關係代名詞）。", 4],
@@ -426,6 +426,22 @@ export const GRAMMAR_MORE = [
   ["The data, ___ carefully, revealed a clear trend.", ["analyzing", "analyzed", "to analyze", "having analyze"], 1, "資料是「被分析」的，用過去分詞。", 4],
   ["Only after the inspection ___ the hall be opened to visitors.", ["can", "it can", "will it", "can it"], 0, "Only after + 名詞 放句首，主要子句倒裝：can the hall be…。", 4],
   ["The more you practice, ___ your English will become.", ["the better", "better", "the best", "more better"], 0, "the + 比較級…, the + 比較級…：越…就越…。", 4],
+  // L5（金色）
+  ["Only after the auditors had reviewed every account ___ the board approve the merger.", ["did", "had", "was", "would"], 0, "Only after + 子句放句首，主要子句倒裝：did + 主詞 + 原形動詞。", 5],
+  ["Were the venue to cancel our booking, we ___ entitled to a full refund.", ["would be", "will be", "are", "had been"], 0, "Were + 主詞 + to V 是 If + 主詞 + were to V 的倒裝（假設未來不太可能發生的事），主句用 would + 原形。", 5],
+  ["The proposal, ___ merits were discussed at length, was ultimately rejected.", ["whose", "which", "its", "that"], 0, "whose merits＝它的優點（所有格關係代名詞），逗號後不能用 that。", 5],
+  ["So popular ___ the workshop that a second session was added.", ["was", "were", "did", "has"], 0, "So + 形容詞放句首要倒裝：So popular was the workshop that…（主詞 the workshop 單數）。", 5],
+  ["Ms. Rao recommended that the contract ___ before the end of the quarter.", ["be signed", "is signed", "was signed", "signs"], 0, "recommend that + 主詞 + （should）原形動詞；合約是被簽，用 be signed。", 5],
+  ["___ the inclement weather, attendance exceeded expectations.", ["Notwithstanding", "Although", "Even if", "Whereas"], 0, "後面接名詞片語，要用介系詞 notwithstanding（儘管）；although / even if / whereas 要接子句。", 5],
+  ["The new policy applies to all employees, ___ of their position.", ["regardless", "despite", "although", "even"], 0, "regardless of＝不論；despite 後面不加 of。", 5],
+  ["Had the shipment been dispatched on time, the exhibition ___ as planned.", ["would have opened", "would open", "will have opened", "had opened"], 0, "Had + 主詞 + p.p. 是與過去事實相反的假設（倒裝），主句用 would have + p.p.。", 5],
+  ["Rarely ___ such a large number of exhibitors registered so early.", ["have", "has", "did", "were"], 0, "Rarely 放句首要倒裝；a large number of + 複數名詞，動詞用複數 have（現在完成式 have registered）。", 5],
+  ["The figures, ___ in the appendix, show a steady rise in revenue.", ["included", "including", "to include", "includes"], 0, "數字是「被收錄」在附錄裡，用過去分詞 included（＝which are included）。", 5],
+  ["It is imperative that the keynote speaker ___ by 9 a.m.", ["arrive", "arrives", "arrived", "will arrive"], 0, "It is imperative that + 主詞 + 原形動詞（假設語氣），不加 s。", 5],
+  ["No sooner had the doors opened ___ visitors began to stream in.", ["than", "when", "then", "as"], 0, "No sooner had + 主詞 + p.p. … than …：一…就…。", 5],
+  ["The committee is considering ___ the conference to a larger venue.", ["moving", "to move", "move", "moved"], 0, "consider 後面接 V-ing。", 5],
+  ["___ completed, the renovation will double the hotel's capacity.", ["Once", "Since", "Unless", "Despite"], 0, "Once completed＝Once it is completed（一旦完成），省略主詞和 be 動詞。", 5],
+  ["Each of the proposals ___ carefully evaluated by the panel before a decision was made.", ["was", "were", "have been", "are"], 0, "Each of + 複數名詞，動詞用單數；時間在過去（was made），用 was。", 5],
 ];
 
 // 閱讀：多益 Part 7 題型
@@ -446,7 +462,7 @@ Building Management`,
     id: "r10", lv: 1, title: "咖啡店徵人",
     text: `NOW HIRING!
 
-Bean There Café is looking for part-time staff for weekends. No experience is needed. We will train you. You must be friendly and able to work early mornings. Please come in and talk to the manager, Ms. Hall, any weekday after 2 p.m.`,
+Corner Bean Café is looking for part-time staff for weekends. No experience is needed. We will train you. You must be friendly and able to work early mornings. Please come in and talk to the manager, Ms. Hall, any weekday after 2 p.m.`,
     qs: [
       ["What kind of job is offered?", ["Full-time", "Part-time", "Night shift", "Manager"], 1, "part-time staff for weekends。"],
       ["What should people who are interested do?", ["Send an email", "Call the café", "Visit on a weekday afternoon", "Fill out a form online"], 2, "come in and talk to the manager … any weekday after 2 p.m."],
