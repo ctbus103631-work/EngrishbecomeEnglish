@@ -62,6 +62,20 @@ export function apply(id, result, mode) {
   return { before, after: r.b };
 }
 
+/**
+ * 「早就會了／太簡單」：不用再慢慢從第 1 格爬。直接放到第 3 格，一週後考拼字；
+ * 拼得出來就升到「長期記住」，拼不出來就回到第 1 格重新學。（還是要證明，不是自己說了算）
+ */
+export function markKnown(id) {
+  const t = today();
+  const r = state.items[id] || (state.items[id] = { b: 0, due: t, n: 0, c: 0, l: 0, last: 0, first: t, w: 0 });
+  r.b = Math.max(r.b, 3);
+  r.due = t + INTERVALS[3];
+  r.last = t;
+  r.w = 0;
+  r.k = 1;
+}
+
 export function applyReading(pid, right) {
   const rec = state.reading[pid] || (state.reading[pid] = { n: 0, c: 0, last: 0 });
   rec.n++;
@@ -201,7 +215,8 @@ export function pickEasy(n, filter = ALL) {
   return shuffle(ITEMS.filter((it) => !state.items[it.id] && filter(it)))
     .sort((a, b) => a.lv - b.lv)
     .slice(0, n)
-    .map((it) => ({ id: it.id, mode: 'new' }));
+    // 比目前等級簡單的：先考再說（快速抽考），會的直接跳過，不用看教學卡
+    .map((it) => ({ id: it.id, mode: it.lv < state.level ? 'check' : 'new' }));
 }
 
 /**

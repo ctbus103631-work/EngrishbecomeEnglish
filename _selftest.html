@@ -33,7 +33,14 @@ try {
   }
   // raw rows vs items (duplicates are silently dropped by content.js)
   const D = await import('./js/data.js');
-  if (D.VOCAB.length + D.PHRASES.length + D.GRAMMAR.length !== C.ITEMS.length) errors.push(`duplicate rows: ${D.VOCAB.length + D.PHRASES.length + D.GRAMMAR.length - C.ITEMS.length}`);
+  const D2 = await import('./js/data-toeic.js');
+  const rawN = D.VOCAB.length + D.PHRASES.length + D.GRAMMAR.length + D2.VOCAB_MORE.length + D2.GRAMMAR_MORE.length;
+  if (rawN !== C.ITEMS.length) {
+    const seenW = new Set();
+    for (const r of [...D.VOCAB, ...D2.VOCAB_MORE]) { if (seenW.has(r[0])) errors.push('duplicate word ' + r[0]); seenW.add(r[0]); }
+    errors.push(`duplicate rows: ${rawN - C.ITEMS.length}`);
+  }
+  if (new Set(C.READING.map((p) => p.id)).size !== C.READING.length) errors.push('duplicate reading id');
   // same Chinese meaning twice makes zh→en questions ambiguous
   for (const kind of ['vocab', 'phrase']) {
     const seen = new Map();
@@ -78,21 +85,42 @@ try {
     }
   }
   log.push('questions made ' + made);
+  { // cloze options should share the answer's inflection
+    let bad = 0, n = 0;
+    const cls = (f, w) => f === w ? 'base' : /ing$/.test(f) && !/ing$/.test(w) ? 'ing' : /ed$/.test(f) && !/ed$/.test(w) ? 'ed' : /s$/.test(f) && !/s$/.test(w) ? 's' : 'other';
+    const byForm = new Map(C.ITEMS.filter((x) => x.kind === 'vocab').map((x) => [C.keyOf(x.ex).toLowerCase(), x]));
+    for (const it of C.ITEMS.filter((x) => x.kind === 'vocab')) {
+      const q = Q.make(it, 'review', { kind: 'cloze-mc', typing: true, sound: true });
+      const want = cls(C.keyOf(it.ex).toLowerCase(), it.w.toLowerCase());
+      for (const c of q.choices) { const o = byForm.get(c.toLowerCase()); if (!o || o === it) continue; n++; if (cls(c.toLowerCase(), o.w.toLowerCase()) !== want) bad++; }
+    }
+    log.push(`cloze distractors with a different form: ${bad}/${n}`);
+  }
   // typo tolerance
   const tq = { answer: 'postponed', alts: ['postpone'] };
   log.push('typed: ' + ['postponed', 'Postponed ', 'postpond', 'postpone', 'delayed'].map((v) => v + '=' + Q.checkTyped(v, tq)).join(', '));
 
-  // placement with a "550-ish" learner: right at L1 90%, L2 70%, L3 40%, L4 20%
-  const P = { 1: .9, 2: .7, 3: .4, 4: .2 };
-  const scores = [];
-  for (let r = 0; r < 30; r++) {
-    const g = T.placement();
-    let t;
-    while ((t = g.next())) g.record(Math.random() < P[t.level], t);
-    scores.push(g.result().score);
+  // placement: simulated learners with a known "true" score. Knowledge of a level-L item follows the same
+  // logistic curve as the estimator, guessing adds 25% on multiple choice, 0% on typing.
+  const DIFF = { 1: 400, 2: 550, 3: 700, 4: 850 };
+  for (const trueScore of [400, 550, 700, 850]) {
+    const est = [];
+    for (let r = 0; r < 20; r++) {
+      const g = T.placement({ sound: true, typing: true });
+      let t;
+      while ((t = g.next())) {
+        const know = 1 / (1 + Math.exp(-(trueScore - DIFF[t.level]) / 70));
+        const c = t.cat === 'typed' ? 0 : 0.25;
+        g.record(Math.random() < c + (1 - c) * know ? 'right' : 'wrong', t);
+      }
+      const res = g.result();
+      est.push(res);
+      if (res.n !== 30) errors.push('placement length ' + res.n);
+    }
+    est.sort((a, b) => a.score - b.score);
+    const inRange = est.filter((e) => e.lo <= trueScore && trueScore <= e.hi).length;
+    log.push(`placement true=${trueScore}: est min/med/max ${est[0].score}/${est[10].score}/${est[19].score}, typical range ${est[10].lo}-${est[10].hi}, true inside range ${inRange}/20`);
   }
-  scores.sort((a, b) => a - b);
-  log.push('placement 550-learner scores min/med/max ' + scores[0] + '/' + scores[15] + '/' + scores[29]);
 
   // simulate 45 days of daily sessions, learner right 85% (typing 75%)
   store.state.onboarded = true; store.state.level = 2;

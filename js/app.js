@@ -67,11 +67,11 @@ function vWelcome() {
     <h1>英文再出發</h1>
     <p class="lead">每天 10 分鐘，把英文一點一點找回來。</p>
     <ol class="steps">
-      <li><b>先測程度</b><span>20 題自適應測驗，估出你現在的多益分數區間與起點等級。</span></li>
+      <li><b>先測程度</b><span>30 題自適應測驗，扣掉猜對的機率，估出你現在的多益分數區間與起點等級。</span></li>
       <li><b>照你的進度學</b><span>系統每天安排「要複習的」＋「新的」，複習太多時自動少給新的。</span></li>
       <li><b>真的記住才算數</b><span>同一個字會在 1、3、7、14、30 天後回來考你，而且越來越難。隔一週還拼得出來，才算「長期記住」。</span></li>
     </ol>
-    <button class="btn big" data-act="placement">開始實力測驗（約 8 分鐘）</button>
+    <button class="btn big" data-act="placement">開始實力測驗（約 12 分鐘）</button>
     <button class="btn ghost wide" data-act="skip-onboard">先跳過，從 L1 基礎開始</button>
     <p class="muted small center">學習紀錄只存在這支手機裡，可以在「我的」匯出備份。</p>
   </section>`;
@@ -290,9 +290,9 @@ function vTests() {
   <header class="top"><div><h1>能力檢測</h1><p class="muted">知道自己在哪裡，才知道往哪裡走。</p></div></header>
   <section class="card">
     <div class="card-h"><h3>📏 實力測驗</h3>${last ? `<span class="muted small">上次 ${dayLabel(last.day)}</span>` : ''}</div>
-    <p>20 題（單字、文法、閱讀），題目會隨你的表現自動調整難度，估算多益分數區間。建議<b>每個月</b>測一次，看自己的進步。</p>
-    ${last ? `<p class="score">約 <b>${last.score}</b> 分 <span class="muted small">L${last.level} ${LEVELS[last.level].name}${since !== null ? ` · ${since} 天前` : ''}</span></p>` : ''}
-    <button class="btn wide" data-act="placement">開始測驗（約 8 分鐘）</button>
+    <p>30 題（單字、文法、拼字、聽力、閱讀），難度會跟著你的表現調整。估分會扣掉猜對的機率，題目優先挑你沒學過的，<b>不灌水</b>。建議<b>每個月</b>測一次。</p>
+    ${last ? `<p class="score">${last.lo ? `${last.lo}–${last.hi}` : `約 ${last.score}`} 分 <span class="muted small">L${last.level} ${LEVELS[last.level].name}${since !== null ? ` · ${since} 天前` : ''}</span></p>` : ''}
+    <button class="btn wide" data-act="placement">開始測驗（約 12 分鐘）</button>
   </section>
   <section class="card">
     <div class="card-h"><h3>🎓 升級考 ${L < 4 ? `L${L} → L${L + 1}` : ''}</h3></div>
@@ -316,8 +316,10 @@ function vTests() {
     <ul class="hist">${tests.map((x, i) => {
       if (x.kind === 'placement') {
         const prev = tests.slice(i + 1).find((y) => y.kind === 'placement');
-        const diff = prev ? x.score - prev.score : null;
-        return `<li><span>${dayLabel(x.day)}</span><span>實力測驗</span><b>${x.score} 分${diff ? ` <small class="${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '+' : ''}${diff}</small>` : ''}</b></li>`;
+        const same = prev && (prev.v || 1) === (x.v || 1); // 舊版測驗比較寬鬆，不跟新版比
+        const diff = same ? x.score - prev.score : null;
+        const range = x.lo ? `${x.lo}–${x.hi}` : `${x.score}`;
+        return `<li><span>${dayLabel(x.day)}</span><span>實力測驗${x.v ? '' : '<small class="muted">（舊版）</small>'}</span><b>${range} 分${diff ? ` <small class="${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '+' : ''}${diff}</small>` : ''}</b></li>`;
       }
       return `<li><span>${dayLabel(x.day)}</span><span>升級考 L${x.from}</span><b>${x.passed ? '✅ 通過' : '再加油'} <small class="muted">${pct(x.acc)}</small></b></li>`;
     }).join('')}</ul>
@@ -419,7 +421,9 @@ function renderSession() {
   if (inp) inp.focus();
 }
 
+const KNOWN_TIP = '一週後考拼字確認';
 function teachHTML(it) {
+  const knownBtn = `<button class="btn ghost wide" data-act="known">😎 早就會了，跳過（${KNOWN_TIP}）</button>`;
   if (it.kind === 'vocab') {
     return `<div class="card teach">
       <div class="chip">新單字 · L${it.lv}</div>
@@ -429,7 +433,7 @@ function teachHTML(it) {
       <div class="ex en">${hl(it.ex)} ${spk(plain(it.ex), 'sm')}</div>
       <div class="muted">${esc(it.exZh)}</div>
     </div>
-    <div class="foot"><button class="btn big" data-act="next">記住了，繼續</button></div>`;
+    <div class="foot"><button class="btn big" data-act="next">記住了，繼續</button>${knownBtn}</div>`;
   }
   return `<div class="card teach">
     <div class="chip">新句子 · ${SCENES[it.scene]}</div>
@@ -437,7 +441,7 @@ function teachHTML(it) {
     <div class="zh">${esc(it.zh)}</div>
     <p class="muted small">先唸一遍：點 🔊 跟著說，嘴巴動起來比較記得住。</p>
   </div>
-  <div class="foot"><button class="btn big" data-act="next">記住了，繼續</button></div>`;
+  <div class="foot"><button class="btn big" data-act="next">記住了，繼續</button>${knownBtn}</div>`;
 }
 
 function orderHTML(q) {
@@ -494,7 +498,7 @@ function answer(result, given = {}) {
   const counted = task.mode !== 'relearn';
 
   if (S.gen) {
-    S.gen.record(result === 'right', task);
+    S.gen.record(result, task);
   } else if (task.t === 'read') {
     srs.applyReading(task.pid, result === 'right');
   } else if (task.t === 'q') {
@@ -536,9 +540,12 @@ function showFeedback(result, given) {
     ans = `<p>正確句子：<b class="en">${esc(q.answerText)}</b></p>`;
   }
   const again = result !== 'right' && !S.exam && !S.gen && task.t === 'q' ? '<p class="muted small">等一下會再考一次這題。</p>' : '';
+  const r = task.t === 'q' ? state.items[task.id] : null;
+  const easy = result === 'right' && !S.exam && !S.gen && r && r.b < 3
+    ? `<button class="btn ghost wide" data-act="known">😎 太簡單，近期別再考（${KNOWN_TIP}）</button>` : '';
   app.querySelector('#fb').innerHTML = `
     <div class="fb ${result}"><div class="fbt">${title}</div>${ans}${explainHTML(task)}${again}</div>
-    <div class="foot"><button class="btn big" data-act="next" id="nextBtn">繼續</button></div>`;
+    <div class="foot"><button class="btn big" data-act="next" id="nextBtn">繼續</button>${easy}</div>`;
   if (q.speakAfter && state.settings.autoSpeak) speak(q.speakAfter);
   const nb = app.querySelector('#nextBtn');
   nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -578,27 +585,28 @@ function stampsHTML(list) {
 
 // ───────── tests ─────────
 function startPlacement() {
-  const gen = T.placement();
+  const gen = T.placement({ sound: state.settings.sound && canSpeak, typing: state.settings.typing });
   startSession({
     title: '實力測驗', gen, exam: true,
     onFinish: () => {
       const res = gen.result();
       if (res.n < 5) { render(); return app.innerHTML; }
       const first = !state.tests.some((x) => x.kind === 'placement');
-      state.tests.push({ day: today(), kind: 'placement', score: res.score, level: res.suggested, acc: res.acc });
+      state.tests.push({ day: today(), kind: 'placement', v: 2, score: res.score, lo: res.lo, hi: res.hi, level: res.suggested, acc: res.acc });
       state.estimate = res.score;
       if (first || !state.onboarded) state.level = res.suggested;
       state.onboarded = true;
       const fresh = srs.checkStamps();
       save();
-      const names = { vocab: '單字', grammar: '文法', read: '閱讀' };
+      const names = { cloze: '單字填空', grammar: '文法', typed: '拼字', recall: '單字', listen: '聽力', read: '閱讀' };
       const parts = Object.entries(res.parts).map(([k, p]) => `<div><b>${p.c}/${p.n}</b><span>${names[k]}</span></div>`).join('');
       const diff = res.suggested !== state.level;
       return `
       <section class="card center summary">
         <div class="hero-emoji">📏</div>
-        <h2>估計多益約 ${res.score} 分</h2>
-        <p class="muted">（大約 ±75 分，只是粗估，不是正式成績）</p>
+        <h2>推估多益 ${res.lo}–${res.hi} 分</h2>
+        <p class="muted">最可能落在 <b>${res.score}</b> 分左右（答對 ${res.n} 題中的 ${Math.round(res.acc * res.n)} 題）</p>
+        <p class="muted small">已扣掉「用猜的也會對」的機率，題目也盡量挑你還沒在 App 學過的，所以分數不會因為背過題目而灌水。這不是正式成績：真正的多益有一半是聽力，這裡只測了幾題。</p>
         <div class="stats3">${parts}</div>
         <p>建議等級：<b>L${res.suggested} ${LEVELS[res.suggested].name}</b>（${LEVELS[res.suggested].band}）</p>
         ${first ? `<p class="muted">已從 L${state.level} 開始。比這級簡單的內容會用「快速抽考」帶過，會的就跳過。</p>` : ''}
@@ -655,6 +663,15 @@ const actions = {
   'topic-practice'() {
     const t = TOPIC_BY_ID[tripTopic];
     startSession({ title: `${t.icon} ${t.name}`, tasks: srs.buildPractice(topicFilter(t.id), 10, true) });
+  },
+  known() {
+    const id = S.cur.id;
+    srs.markKnown(id);
+    // 拿掉這一輪後面同一個項目的題目
+    S.queue = S.queue.filter((x, i) => i < S.pos || x.id !== id);
+    save();
+    toast('好，一週後考拼字確認 👍');
+    nextTask();
   },
   show(el) { const it = BY_ID.get(el.dataset.id); if (it) showCard(it); },
   'close-show'() { document.querySelector('.showcard')?.remove(); },

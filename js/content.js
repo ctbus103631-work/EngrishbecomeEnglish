@@ -1,4 +1,9 @@
-import { VOCAB, PHRASES, GRAMMAR, READING as RAW_READING } from './data.js';
+import { VOCAB as V1, PHRASES, GRAMMAR as G1, READING as R1 } from './data.js';
+import { VOCAB_MORE, GRAMMAR_MORE, READING_MORE } from './data-toeic.js';
+
+const VOCAB = [...V1, ...VOCAB_MORE];
+const GRAMMAR = [...G1, ...GRAMMAR_MORE];
+const RAW_READING = [...R1, ...READING_MORE];
 
 export const LEVELS = {
   1: { name: '基礎', band: '約 300–450 分' },

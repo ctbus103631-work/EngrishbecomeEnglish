@@ -7,21 +7,55 @@ import * as Q from './quiz.js';
 const avg = (a) => (a.length ? a.reduce((m, x) => m + x, 0) / a.length : 0);
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
+// ── 實力測驗（自適應，IRT 估分）─────────────────────────
+// 每一級題目的難度，用多益分數表示：分數剛好等於難度的人，「真的會」這級題目的機率是 50%。
+const DIFF = { 1: 400, 2: 550, 3: 700, 4: 850 };
+const SLOPE = 70; // 能力每差 70 分，會的機率變化約一個 logit
+const GRID = [];
+for (let x = 10; x <= 990; x += 5) GRID.push(x);
+// 猜對機率：四選一 25%，自己拼字 0%（不能用猜的，最能反映真實程度）
+const GUESS = { cloze: 0.25, grammar: 0.25, typed: 0, recall: 0.25, listen: 0.25, read: 0.25 };
+
+const pRight = (theta, lv, c) => c + (1 - c) / (1 + Math.exp(-(theta - DIFF[lv]) / SLOPE));
+const round5 = (x) => Math.round(x / 5) * 5;
+
 /**
- * 實力測驗：20 題。答對 2 題升一級難度、答錯 1 題降一級（收斂在約七成答對的難度）。
- * 用最後 12 題的平均難度與答對率估算多益分數區間。
+ * 實力測驗：30 題（單字填空、文法、拼字、聽力、閱讀）。
+ * - 每題都挑在目前估計程度附近的難度（資訊量最大）。
+ * - 優先出「還沒在 App 裡學過」的題目，測的是真實程度，不是背過幾題。
+ * - 估分時扣掉「用猜的也會對」的機率，不美化。
+ * opts: { sound, typing }
  */
-export function placement() {
-  const N = 20;
-  let level = 2, streak = 0;
+export function placement(opts = {}) {
+  const sound = opts.sound !== false;
+  const typing = opts.typing !== false;
+  const N = 30;
+  const PATTERN = ['cloze', 'grammar', typing ? 'typed' : 'recall', 'grammar', sound ? 'listen' : 'cloze', 'read'];
+  let post = GRID.map((x) => Math.exp(-((x - 500) ** 2) / (2 * 250 ** 2))); // 很寬的起始猜測
   const hist = [];
   const used = new Set();
   const usedRead = new Set();
 
-  function fromPool(kind, L) {
+  function stats() {
+    const z = post.reduce((a, b) => a + b, 0);
+    const mean = GRID.reduce((m, x, i) => m + x * post[i], 0) / z;
+    const sd = Math.sqrt(GRID.reduce((m, x, i) => m + (x - mean) ** 2 * post[i], 0) / z);
+    return { mean, sd };
+  }
+  function targetLevel() {
+    const { mean } = stats();
+    let best = 1;
+    for (const L of [1, 2, 3, 4]) if (Math.abs(DIFF[L] - mean) < Math.abs(DIFF[best] - mean)) best = L;
+    return best;
+  }
+  function fromPool(filter, L) {
     for (const d of [0, -1, 1, -2, 2, -3, 3]) {
-      const pool = ITEMS.filter((it) => it.kind === kind && it.lv === L + d && !used.has(it.id));
-      if (pool.length) { const it = shuffle(pool)[0]; used.add(it.id); return it; }
+      const pool = ITEMS.filter((it) => filter(it) && it.lv === L + d && !used.has(it.id));
+      if (!pool.length) continue;
+      const fresh = pool.filter((it) => !state.items[it.id]);
+      const it = shuffle(fresh.length ? fresh : pool)[0];
+      used.add(it.id);
+      return it;
     }
     return null;
   }
@@ -29,50 +63,66 @@ export function placement() {
     for (const d of [0, -1, 1, -2, 2, -3, 3]) {
       const opts = [];
       READING.filter((p) => p.lv === L + d).forEach((p) => p.qs.forEach((_, qi) => {
-        if (!usedRead.has(p.id + qi)) opts.push([p, qi]);
+        if (!usedRead.has(p.id + qi)) opts.push([p, qi, !state.reading[p.id]]);
       }));
-      if (opts.length) {
-        const [p, qi] = shuffle(opts)[0];
-        usedRead.add(p.id + qi);
-        return Q.readingQ(p, qi);
-      }
+      if (!opts.length) continue;
+      const fresh = opts.filter((o) => o[2]);
+      const [p, qi] = shuffle(fresh.length ? fresh : opts)[0];
+      usedRead.add(p.id + qi);
+      return { q: Q.readingQ(p, qi), lv: p.lv };
     }
     return null;
   }
+  const isVocab = (it) => it.kind === 'vocab' && !it.topic;
+  const isGrammar = (it) => it.kind === 'grammar';
 
   return {
     total: N,
     count: () => hist.length,
     next() {
       if (hist.length >= N) return null;
-      const i = hist.length;
-      const cat = i % 5 === 4 ? 'read' : i % 2 === 0 ? 'vocab' : 'grammar';
-      let q = null;
-      if (cat === 'read') q = readingTask(level);
-      else if (cat === 'vocab') { const it = fromPool('vocab', level); if (it) q = Q.make(it, 'test', { kind: 'en-zh', sound: false, typing: false }); }
-      else { const it = fromPool('grammar', level); if (it) q = Q.grammarQ(it); }
+      const cat = PATTERN[hist.length % PATTERN.length];
+      const L = targetLevel();
+      let q = null, lv = L;
+      if (cat === 'read') {
+        const r = readingTask(L);
+        if (r) ({ q, lv } = r);
+      } else {
+        const it = fromPool(cat === 'grammar' ? isGrammar : isVocab, L);
+        if (it) {
+          lv = it.lv;
+          const kind = { cloze: 'cloze-mc', typed: 'type-word', recall: 'zh-en', listen: 'listen' }[cat];
+          q = cat === 'grammar' ? Q.grammarQ(it) : Q.make(it, 'test', { kind, sound, typing });
+          if (cat === 'cloze') q = { ...q, hint: null }; // 測驗不給中文提示
+        }
+      }
       if (!q) return null;
-      return { t: 'pq', q, level, cat };
+      return { t: 'pq', q, level: lv, cat };
     },
-    record(right, task) {
+    /** result：'right' | 'close' | 'wrong'（拼字差一個字母算對） */
+    record(result, task) {
+      const right = result === 'right' || result === 'close';
       hist.push({ level: task.level, right, cat: task.cat });
-      if (right) { if (++streak >= 2) { level = Math.min(4, level + 1); streak = 0; } }
-      else { level = Math.max(1, level - 1); streak = 0; }
+      const c = GUESS[task.cat] ?? 0.25;
+      post = post.map((w, i) => w * (right ? pRight(GRID[i], task.level, c) : 1 - pRight(GRID[i], task.level, c)));
+      const m = Math.max(...post);
+      post = post.map((w) => w / m);
     },
     result() {
-      const tail = hist.slice(-12);
-      const meanL = avg(tail.map((h) => h.level));
-      const accTail = avg(tail.map((h) => (h.right ? 1 : 0)));
-      let score = 350 + (meanL - 1) * 150 + (accTail - 0.6) * 200;
-      score = Math.round(clamp(score, 200, 950) / 25) * 25;
-      const suggested = score < 450 ? 1 : score < 600 ? 2 : score < 750 ? 3 : 4;
+      const { mean, sd } = stats();
+      const score = round5(clamp(mean, 10, 990));
+      // 區間刻意放寬：題目難度是人工分級的，不是官方校準，所以至少 ±50
+      const half = Math.max(50, 1.5 * sd);
+      const lo = round5(clamp(mean - half, 10, 990));
+      const hi = round5(clamp(mean + half, 10, 990));
+      const suggested = mean < 475 ? 1 : mean < 625 ? 2 : mean < 775 ? 3 : 4;
       const parts = {};
       for (const h of hist) {
         const p = parts[h.cat] || (parts[h.cat] = { n: 0, c: 0 });
         p.n++;
         if (h.right) p.c++;
       }
-      return { score, suggested, acc: avg(hist.map((h) => (h.right ? 1 : 0))), parts, n: hist.length };
+      return { score, lo, hi, sd: Math.round(sd), suggested, acc: avg(hist.map((h) => (h.right ? 1 : 0))), parts, n: hist.length };
     },
   };
 }

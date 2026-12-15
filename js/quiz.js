@@ -13,10 +13,14 @@ const canOrder = (item) => { const n = tokens(item).length; return n >= 4 && n <
 const zhTerms = (zh) => zh.replace(/（[^）]*）/g, '').split(/[；;、，]/).map((t) => t.trim()).filter(Boolean);
 const overlaps = (a, b) => { const A = zhTerms(a.zh); return zhTerms(b.zh).some((t) => A.includes(t)); };
 
+/** prefer 可以是一個條件，或由嚴到寬的多個條件（陣列）。 */
 function others(item, pool, keyFn, n, prefer) {
   const used = new Set([keyFn(item)]);
   const sh = shuffle(pool.filter((p) => p !== item && !overlaps(p, item)));
-  const ordered = [...sh.filter(prefer), ...sh.filter((p) => !prefer(p))];
+  const tiers = Array.isArray(prefer) ? prefer : [prefer];
+  const ordered = [];
+  const taken = new Set();
+  for (const f of [...tiers, () => true]) for (const p of sh) if (!taken.has(p) && f(p)) { taken.add(p); ordered.push(p); }
   const out = [];
   for (const p of ordered) {
     const k = keyFn(p);
@@ -30,6 +34,16 @@ function others(item, pool, keyFn, n, prefer) {
 function mcFrom(correct, wrongs) {
   const choices = shuffle([correct, ...wrongs]);
   return { choices, answer: choices.indexOf(correct) };
+}
+/** 例句裡的形式：原形、-ed、-ing、-s、其他。 */
+function formClass(it) {
+  const f = keyOf(it.ex).toLowerCase();
+  const w = it.w.toLowerCase();
+  if (f === w) return 'base';
+  if (/ing$/.test(f) && !/ing$/.test(w)) return 'ing';
+  if (/ed$/.test(f) && !/ed$/.test(w)) return 'ed';
+  if (/s$/.test(f) && !/s$/.test(w)) return 's';
+  return 'other';
 }
 const near = (it) => (p) => p.pos === it.pos && Math.abs(p.lv - it.lv) <= 1;
 const sameScene = (it) => (p) => p.scene === it.scene && Math.abs(p.lv - it.lv) <= 1;
@@ -96,8 +110,11 @@ function vocabQ(it, kind) {
       return { ...base, type: 'mc', label: '哪一個是這個意思？', main: it.zh, sub: it.pos, choicesEn: true, speakAfter: it.w, ...m };
     }
     case 'cloze-mc': {
+      // 干擾選項要和答案「同一種變化」（都加 -ed、都加 -s…），不能只靠文法就猜出答案
       const form = keyOf(it.ex);
-      const wrongs = others(it, VOC, (x) => keyOf(x.ex).toLowerCase(), 3, near(it)).map(matchCase(form));
+      const fc = formClass(it);
+      const same = (p) => formClass(p) === fc && !p.w.includes(' ') === !it.w.includes(' ');
+      const wrongs = others(it, VOC, (x) => keyOf(x.ex).toLowerCase(), 3, [(p) => near(it)(p) && same(p), (p) => p.pos === it.pos && same(p), same, near(it)]).map(matchCase(form));
       return { ...base, type: 'mc', label: '選出最適合填入空格的字', sentence: blank(it.ex), hint: it.exZh, choicesEn: true, speakAfter: plain(it.ex), ...mcFrom(form, wrongs) };
     }
     case 'type-word':
@@ -154,7 +171,7 @@ export function readingQ(p, qi) {
   };
 }
 
-const norm = (s) => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\- ]/g, '').replace(/\s+/g, ' ').trim();
+const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9'\- ]/g, '').replace(/\s+/g, ' ').trim();
 
 function lev(a, b) {
   const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);

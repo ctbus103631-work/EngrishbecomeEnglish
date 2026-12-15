@@ -1,0 +1,667 @@
+// 多益擴充題庫（第二批）。格式和 data.js 一樣。
+// 單字：[單字, 詞性, 中文, 例句（{關鍵字}）, 例句中文, 等級1-4, 類別 b/m]
+
+export const VOCAB_MORE = [
+  // ── L2 進階（約 450–600）──
+  ["agency", "n.", "代理商；機構", "We booked the tour through a travel {agency}.", "我們透過旅行社訂了行程。", 2, "b"],
+  ["applicant", "n.", "應徵者；申請人", "We received over 200 {applicants} for the position.", "這個職位我們收到超過兩百位應徵者。", 2, "b"],
+  ["apply", "v.", "申請；應徵", "She {applied} for the marketing job last week.", "她上週應徵了行銷的工作。", 2, "b"],
+  ["assist", "v.", "協助", "Our staff will {assist} you with the registration.", "我們的員工會協助您報到。", 2, "b"],
+  ["aware", "adj.", "知道的；意識到的", "Please be {aware} that the office closes early on Friday.", "請注意週五辦公室會提早關門。", 2, "b"],
+  ["benefit", "n.", "福利；好處", "The company offers good health {benefits}.", "公司提供不錯的醫療福利。", 2, "b"],
+  ["branch", "n.", "分公司；分店", "The bank is opening a new {branch} downtown.", "這家銀行要在市中心開新分行。", 2, "b"],
+  ["career", "n.", "職涯；事業", "He started his {career} as a hotel receptionist.", "他的職涯是從飯店櫃檯人員開始的。", 2, "b"],
+  ["charge", "v./n.", "收費；費用", "The hotel {charges} extra for parking.", "飯店停車要另外收費。", 2, "b"],
+  ["commute", "v./n.", "通勤", "I {commute} to Taipei by train every day.", "我每天搭火車通勤到台北。", 2, "b"],
+  ["complaint", "n.", "抱怨；客訴", "We received a {complaint} about the noise.", "我們接到關於噪音的客訴。", 2, "b"],
+  ["conference", "n.", "（大型）會議；研討會", "The annual {conference} will be held in Singapore.", "年度研討會將在新加坡舉行。", 2, "m"],
+  ["construction", "n.", "建造；施工", "The road is closed due to {construction}.", "這條路因施工封閉。", 2, "b"],
+  ["consult", "v.", "諮詢；請教", "Please {consult} your manager before signing.", "簽約前請先跟你的主管討論。", 2, "b"],
+  ["consumer", "n.", "消費者", "{Consumers} are spending less this year.", "今年消費者的花費變少了。", 2, "b"],
+  ["corporate", "adj.", "公司的；企業的", "We offer special rates for {corporate} clients.", "我們提供企業客戶特別價格。", 2, "b"],
+  ["courier", "n.", "快遞（員）", "The documents will be sent by {courier}.", "文件會用快遞寄送。", 2, "b"],
+  ["damage", "n./v.", "損壞", "The package was {damaged} during shipping.", "包裹在運送途中損壞了。", 2, "b"],
+  ["decline", "v.", "婉拒；下降", "She {declined} the job offer.", "她婉拒了那份工作。", 2, "b"],
+  ["delivery", "n.", "遞送；交貨", "Free {delivery} is available for orders over $50.", "訂單滿 50 美元免運費。", 2, "b"],
+  ["display", "v./n.", "展示；陳列", "New products are {displayed} near the entrance.", "新產品陳列在入口附近。", 2, "m"],
+  ["distribute", "v.", "分發；配送", "Please {distribute} these handouts to all attendees.", "請把這些講義發給所有與會者。", 2, "m"],
+  ["document", "n.", "文件", "Please sign the {document} and return it to me.", "請在文件上簽名後交回給我。", 2, "b"],
+  ["due", "adj.", "到期的；預定的", "The report is {due} on Friday.", "報告週五要交。", 2, "b"],
+  ["effective", "adj.", "有效的；生效的", "The new policy is {effective} from March 1.", "新規定從三月一日起生效。", 2, "b"],
+  ["enclose", "v.", "（信中）附上", "Please find {enclosed} a copy of the invoice.", "隨信附上發票副本。", 2, "b"],
+  ["ensure", "v.", "確保", "Please {ensure} that all lights are off before you leave.", "離開前請確認燈都關了。", 2, "b"],
+  ["entire", "adj.", "整個的", "The {entire} team worked late to finish the project.", "整個團隊加班完成專案。", 2, "b"],
+  ["establish", "v.", "建立；創立", "The company was {established} in 1998.", "這家公司成立於 1998 年。", 2, "b"],
+  ["evaluate", "v.", "評估；評價", "We will {evaluate} each proposal carefully.", "我們會仔細評估每份提案。", 2, "b"],
+  ["expert", "n.", "專家", "We invited an {expert} to speak at the seminar.", "我們邀請一位專家在研討會演講。", 2, "b"],
+  ["extend", "v.", "延長；延伸", "The deadline has been {extended} to next Monday.", "截止日延到下週一。", 2, "b"],
+  ["factory", "n.", "工廠", "The {factory} produces 5,000 units a day.", "工廠一天生產五千件。", 2, "b"],
+  ["fee", "n.", "費用", "There is a small {fee} for late registration.", "晚報名要收一點費用。", 2, "m"],
+  ["figure", "n.", "數字；數據", "The sales {figures} for May look good.", "五月的銷售數字看起來不錯。", 2, "b"],
+  ["finance", "n.", "財務；金融", "She works in the {finance} department.", "她在財務部工作。", 2, "b"],
+  ["firm", "n.", "公司；事務所", "He works for a law {firm} in Taipei.", "他在台北的一家律師事務所工作。", 2, "b"],
+  ["fund", "n./v.", "資金；資助", "The project is {funded} by the city government.", "這個計畫由市政府出資。", 2, "b"],
+  ["guarantee", "v./n.", "保證", "We {guarantee} delivery within three days.", "我們保證三天內送達。", 2, "b"],
+  ["handle", "v.", "處理", "Who is {handling} the hotel booking?", "誰在處理飯店訂房？", 2, "b"],
+  ["hire", "v.", "僱用", "We plan to {hire} five new staff this year.", "我們今年打算僱用五名新員工。", 2, "b"],
+  ["identify", "v.", "辨認；找出", "We need to {identify} the cause of the problem.", "我們需要找出問題的原因。", 2, "b"],
+  ["income", "n.", "收入", "Tourism is the main source of {income} here.", "觀光是這裡主要的收入來源。", 2, "b"],
+  ["indicate", "v.", "指出；顯示", "The survey {indicates} that customers want more options.", "調查顯示顧客想要更多選擇。", 2, "b"],
+  ["industry", "n.", "產業", "The events {industry} recovered quickly.", "活動產業恢復得很快。", 2, "m"],
+  ["inform", "v.", "通知；告知", "Please {inform} us of any changes.", "如有任何變動請通知我們。", 2, "b"],
+  ["instruction", "n.", "指示；說明", "Follow the {instructions} on the screen.", "依照螢幕上的指示操作。", 2, "b"],
+  ["interview", "n./v.", "面試；訪談", "I have a job {interview} tomorrow morning.", "我明天早上有工作面試。", 2, "b"],
+  ["invest", "v.", "投資", "The company {invested} heavily in new technology.", "公司大量投資新技術。", 2, "b"],
+  ["item", "n.", "品項；項目", "This {item} is currently out of stock.", "這個品項目前缺貨。", 2, "b"],
+  ["lease", "n./v.", "租約；租賃", "We signed a two-year {lease} for the office.", "我們簽了兩年的辦公室租約。", 2, "b"],
+  ["loan", "n.", "貸款", "They applied for a bank {loan} to expand the shop.", "他們申請銀行貸款來擴大店面。", 2, "b"],
+  ["located", "adj.", "位於", "The hotel is {located} next to the convention center.", "飯店位於會展中心旁邊。", 2, "m"],
+  ["maintain", "v.", "維持；保養", "It's important to {maintain} good relationships with clients.", "和客戶維持良好關係很重要。", 2, "b"],
+  ["manage", "v.", "管理；設法做到", "She {manages} a team of twelve people.", "她管理一個十二人的團隊。", 2, "b"],
+  ["material", "n.", "材料；資料", "Marketing {materials} will be ready by Monday.", "行銷資料週一前會準備好。", 2, "b"],
+  ["method", "n.", "方法", "We accept several payment {methods}.", "我們接受多種付款方式。", 2, "b"],
+  ["monitor", "v.", "監控；追蹤", "We {monitor} customer feedback every week.", "我們每週追蹤顧客回饋。", 2, "b"],
+  ["notice", "n./v.", "通知；注意到", "The meeting was canceled without {notice}.", "會議沒有事先通知就取消了。", 2, "b"],
+  ["notify", "v.", "（正式）通知", "We will {notify} you by email when your order ships.", "訂單出貨時我們會用 email 通知您。", 2, "b"],
+  ["obtain", "v.", "取得；獲得", "You must {obtain} a permit before the event.", "活動前必須取得許可。", 2, "m"],
+  ["operate", "v.", "營運；操作", "The shuttle bus {operates} every 20 minutes.", "接駁車每 20 分鐘一班。", 2, "m"],
+  ["opportunity", "n.", "機會", "The trade show is a great {opportunity} to meet buyers.", "商展是認識買家的好機會。", 2, "m"],
+  ["organize", "v.", "籌辦；整理", "Our team {organized} the product launch event.", "我們團隊籌辦了產品發表會。", 2, "m"],
+  ["package", "n.", "包裹；套裝方案", "The hotel offers a weekend {package} with breakfast.", "飯店有含早餐的週末套裝方案。", 2, "b"],
+  ["participate", "v.", "參加", "Over 300 companies {participated} in the fair.", "超過三百家公司參加了這次展覽。", 2, "m"],
+  ["perform", "v.", "執行；表演", "The technician {performed} a safety check.", "技術人員進行了安全檢查。", 2, "b"],
+  ["period", "n.", "期間", "The offer is valid for a limited {period}.", "此優惠限期有效。", 2, "b"],
+  ["personnel", "n.", "（全體）人員；人事", "Only authorized {personnel} may enter this area.", "只有授權人員可以進入此區。", 2, "b"],
+  ["policy", "n.", "政策；規定", "Please read our cancellation {policy}.", "請閱讀我們的取消規定。", 2, "b"],
+  ["previous", "adj.", "先前的", "Sales were higher than in the {previous} year.", "銷售比前一年高。", 2, "b"],
+  ["process", "n./v.", "流程；處理", "Your application is being {processed}.", "您的申請正在處理中。", 2, "b"],
+  ["professional", "adj./n.", "專業的；專業人士", "The event was very {professional} and well organized.", "這場活動非常專業、安排得很好。", 2, "b"],
+  ["property", "n.", "房地產；財產", "The hotel is not responsible for lost {property}.", "飯店不負責遺失的物品。", 2, "b"],
+  ["provide", "v.", "提供", "Lunch will be {provided} for all participants.", "會提供午餐給所有參加者。", 2, "m"],
+  ["qualify", "v.", "有資格；合格", "You {qualify} for a 10% member discount.", "你符合會員九折的資格。", 2, "b"],
+  ["quality", "n.", "品質", "We never compromise on {quality}.", "我們絕不在品質上妥協。", 2, "b"],
+  ["quarter", "n.", "季度；四分之一", "Profits rose in the third {quarter}.", "第三季利潤上升。", 2, "b"],
+  ["recent", "adj.", "最近的", "According to a {recent} survey, most guests were satisfied.", "根據最近的調查，大多數客人都很滿意。", 2, "b"],
+  ["recruit", "v.", "招募", "We are {recruiting} volunteers for the event.", "我們正在招募活動志工。", 2, "m"],
+  ["reduce", "v.", "降低；減少", "The new system {reduced} waiting time by half.", "新系統把等待時間減少了一半。", 2, "b"],
+  ["refer", "v.", "參考；提到；轉介", "Please {refer} to the attached map.", "請參考附件地圖。", 2, "b"],
+  ["regular", "adj.", "定期的；一般的", "We hold {regular} meetings every Monday.", "我們每週一開例行會議。", 2, "b"],
+  ["release", "v./n.", "發布；推出", "The new model will be {released} next month.", "新機型下個月推出。", 2, "b"],
+  ["rely", "v.", "依賴", "We {rely} on local suppliers for fresh food.", "我們依賴當地供應商提供新鮮食材。", 2, "b"],
+  ["remove", "v.", "移除；拿走", "Please {remove} your belongings from the booth by 6 p.m.", "請在晚上六點前把物品從攤位拿走。", 2, "m"],
+  ["rent", "v./n.", "租；租金", "The {rent} for this office is quite high.", "這間辦公室的租金很高。", 2, "b"],
+  ["representative", "n.", "代表；業務員", "A sales {representative} will contact you soon.", "業務代表很快會跟您聯絡。", 2, "b"],
+  ["reputation", "n.", "名聲；聲譽", "The hotel has an excellent {reputation} for service.", "這家飯店服務的口碑非常好。", 2, "b"],
+  ["research", "n./v.", "研究；調查", "Our market {research} shows strong demand.", "我們的市場調查顯示需求強勁。", 2, "b"],
+  ["resign", "v.", "辭職", "He {resigned} to start his own business.", "他辭職去自己創業。", 2, "b"],
+  ["resource", "n.", "資源", "We don't have enough {resources} for two events.", "我們的資源不夠辦兩場活動。", 2, "b"],
+  ["respond", "v.", "回覆；回應", "Please {respond} by the end of the week.", "請在本週結束前回覆。", 2, "b"],
+  ["retail", "n./adj.", "零售", "She has ten years of {retail} experience.", "她有十年零售業經驗。", 2, "b"],
+  ["retire", "v.", "退休", "Mr. Tan will {retire} at the end of the year.", "陳先生將在年底退休。", 2, "b"],
+  ["review", "v./n.", "審查；評論", "Guests can leave a {review} on our website.", "客人可以在我們網站留下評論。", 2, "b"],
+  ["salary", "n.", "薪水", "The {salary} depends on experience.", "薪水依經驗而定。", 2, "b"],
+  ["satisfied", "adj.", "滿意的", "Most clients were {satisfied} with the service.", "大多數客戶對服務感到滿意。", 2, "b"],
+  ["secure", "adj./v.", "安全的；取得", "We {secured} a good location for our booth.", "我們搶到一個好的攤位位置。", 2, "m"],
+  ["select", "v.", "挑選", "Five finalists were {selected} from 80 entries.", "從八十件作品中選出五名決賽者。", 2, "b"],
+  ["shift", "n.", "輪班；班次", "I work the night {shift} this week.", "我這週上夜班。", 2, "b"],
+  ["standard", "n./adj.", "標準（的）", "All rooms meet international safety {standards}.", "所有房間都符合國際安全標準。", 2, "b"],
+  ["storage", "n.", "儲存；倉儲", "Is there {storage} space for our boxes?", "有地方可以放我們的箱子嗎？", 2, "m"],
+  ["suggest", "v.", "建議", "I {suggest} we start the meeting earlier.", "我建議會議提早開始。", 2, "b"],
+  ["suitable", "adj.", "合適的", "This room is {suitable} for small meetings.", "這個房間適合小型會議。", 2, "m"],
+  ["supervisor", "n.", "主管；監督者", "Please ask your {supervisor} for approval.", "請向你的主管申請核准。", 2, "b"],
+  ["supply", "n./v.", "供應；用品", "We are running low on office {supplies}.", "我們的辦公用品快用完了。", 2, "b"],
+  ["survey", "n.", "問卷調查", "Please fill out a short {survey} after the session.", "場次結束後請填寫簡短問卷。", 2, "m"],
+  ["task", "n.", "任務；工作", "My first {task} is to check all the name badges.", "我的第一個任務是檢查所有名牌。", 2, "b"],
+  ["temporary", "adj.", "暫時的；臨時的", "We hired {temporary} staff for the exhibition.", "我們為展覽僱用了臨時人員。", 2, "m"],
+  ["tenant", "n.", "房客；承租人", "The new {tenant} moves in next week.", "新房客下週搬進來。", 2, "b"],
+  ["transportation", "n.", "交通運輸", "{Transportation} to the venue will be provided.", "會提供前往會場的交通。", 2, "m"],
+  ["update", "v./n.", "更新", "I'll {update} the schedule and send it again.", "我會更新行程表再寄一次。", 2, "b"],
+  ["warehouse", "n.", "倉庫", "The goods are stored in our {warehouse}.", "貨物存放在我們的倉庫。", 2, "b"],
+  ["workshop", "n.", "工作坊；研習會", "The afternoon {workshop} is limited to 30 people.", "下午的工作坊限額三十人。", 2, "m"],
+
+  // ── L3 中高（約 600–750）──
+  ["accurate", "adj.", "準確的", "Please make sure the figures are {accurate}.", "請確認數字是準確的。", 3, "b"],
+  ["adequate", "adj.", "足夠的；適當的", "The room has {adequate} space for 50 guests.", "這個房間有足夠空間容納五十位客人。", 3, "b"],
+  ["adjust", "v.", "調整", "We {adjusted} the schedule to fit the speaker's flight.", "我們配合講者的班機調整了行程。", 3, "m"],
+  ["advance", "n./adj.", "預先；進展", "Tickets must be purchased in {advance}.", "門票必須事先購買。", 3, "b"],
+  ["affordable", "adj.", "負擔得起的", "We offer {affordable} rooms for students.", "我們提供學生負擔得起的房間。", 3, "b"],
+  ["allowance", "n.", "津貼；限額", "Each employee gets a daily meal {allowance}.", "每位員工每天有餐費津貼。", 3, "b"],
+  ["amend", "v.", "修訂（條文、合約）", "The contract was {amended} to include a new clause.", "合約已修訂，加入了一條新條款。", 3, "b"],
+  ["analyze", "v.", "分析", "We {analyzed} last year's attendance data.", "我們分析了去年的出席資料。", 3, "b"],
+  ["appliance", "n.", "家電；器具", "All kitchen {appliances} are included in the rent.", "所有廚房家電都包含在租金裡。", 3, "b"],
+  ["applicable", "adj.", "適用的", "Discounts are not {applicable} to sale items.", "折扣不適用於特價商品。", 3, "b"],
+  ["appoint", "v.", "任命；指派", "Ms. Lee was {appointed} head of sales.", "李小姐被任命為業務主管。", 3, "b"],
+  ["aspect", "n.", "方面", "We discussed every {aspect} of the event.", "我們討論了活動的每個面向。", 3, "b"],
+  ["assemble", "v.", "組裝；集合", "The booth can be {assembled} in two hours.", "攤位兩小時可以組裝好。", 3, "m"],
+  ["asset", "n.", "資產；寶貴的人或物", "Her language skills are a great {asset} to the team.", "她的語言能力是團隊很大的資產。", 3, "b"],
+  ["assign", "v.", "分配；指派", "Each volunteer is {assigned} to a different hall.", "每位志工被分派到不同展館。", 3, "m"],
+  ["assume", "v.", "假定；承擔", "I {assume} the meeting will start on time.", "我想會議會準時開始。", 3, "b"],
+  ["audit", "n./v.", "稽核；審計", "The annual {audit} will take place next month.", "年度稽核將在下個月進行。", 3, "b"],
+  ["beneficial", "adj.", "有益的", "The training was {beneficial} for new staff.", "這次訓練對新員工很有幫助。", 3, "b"],
+  ["boost", "v./n.", "提升；促進", "The festival {boosted} local tourism.", "這個節慶帶動了當地觀光。", 3, "b"],
+  ["brief", "adj./v.", "簡短的；簡報", "Let me {brief} you on today's schedule.", "我來跟你簡報今天的行程。", 3, "b"],
+  ["bulk", "n.", "大量", "We offer discounts for {bulk} orders.", "大量訂購有折扣。", 3, "b"],
+  ["capable", "adj.", "有能力的", "She is {capable} of handling large events.", "她有能力處理大型活動。", 3, "b"],
+  ["circulate", "v.", "傳閱；流通", "The agenda was {circulated} to all members.", "議程已傳給所有成員。", 3, "m"],
+  ["claim", "n./v.", "申請（理賠）；聲稱", "You can file a {claim} for the lost baggage.", "你可以為遺失的行李申請理賠。", 3, "b"],
+  ["clarify", "v.", "釐清；說明", "Could you {clarify} what you mean by 'early'?", "可以說明你說的「早一點」是指什麼嗎？", 3, "b"],
+  ["commission", "n.", "佣金；委託", "Sales staff earn a 5% {commission}.", "業務人員有百分之五的佣金。", 3, "b"],
+  ["commitment", "n.", "承諾；投入", "Thank you for your {commitment} to the project.", "感謝你對這個專案的投入。", 3, "b"],
+  ["competitor", "n.", "競爭對手", "Our main {competitor} lowered its prices.", "我們的主要競爭對手降價了。", 3, "b"],
+  ["compile", "v.", "彙整；編輯", "I'm {compiling} a list of all exhibitors.", "我正在彙整所有參展商的名單。", 3, "m"],
+  ["component", "n.", "零件；組成部分", "Some {components} are imported from Japan.", "有些零件是從日本進口的。", 3, "b"],
+  ["concern", "n./v.", "擔憂；關係到", "Several guests raised {concerns} about safety.", "有幾位客人提出安全方面的疑慮。", 3, "b"],
+  ["conduct", "v.", "進行；執行", "We {conducted} a survey of 500 visitors.", "我們對五百位參觀者做了調查。", 3, "m"],
+  ["confidential", "adj.", "機密的", "This information is strictly {confidential}.", "這項資訊是嚴格保密的。", 3, "b"],
+  ["considerable", "adj.", "相當大的", "The project required a {considerable} amount of time.", "這個專案花了相當多的時間。", 3, "b"],
+  ["consistent", "adj.", "一致的；穩定的", "The hotel provides {consistent} quality service.", "這家飯店的服務品質很穩定。", 3, "b"],
+  ["contribute", "v.", "貢獻；捐助", "Everyone {contributed} ideas for the theme.", "每個人都為主題提供了點子。", 3, "b"],
+  ["convert", "v.", "轉換；改裝", "The ballroom can be {converted} into three rooms.", "宴會廳可以改成三個廳。", 3, "m"],
+  ["correspond", "v.", "符合；通信", "The numbers do not {correspond} with our records.", "這些數字和我們的紀錄不符。", 3, "b"],
+  ["criteria", "n.", "標準；準則（複數）", "Applicants must meet the following {criteria}.", "申請者必須符合以下標準。", 3, "b"],
+  ["crucial", "adj.", "關鍵的", "Good signage is {crucial} at large venues.", "大型會場裡，清楚的指標非常關鍵。", 3, "m"],
+  ["dedicated", "adj.", "專用的；專心致力的", "There is a {dedicated} lane for VIP guests.", "有貴賓專用的通道。", 3, "m"],
+  ["deduct", "v.", "扣除", "The fee will be {deducted} from your deposit.", "費用會從你的押金中扣除。", 3, "b"],
+  ["demonstrate", "v.", "示範；展示", "Staff will {demonstrate} the new machine at the booth.", "工作人員會在攤位示範新機器。", 3, "m"],
+  ["designate", "v.", "指定", "Smoking is allowed only in {designated} areas.", "只有指定區域可以吸菸。", 3, "b"],
+  ["determine", "v.", "決定；查明", "The final price will be {determined} by the number of guests.", "最後價格依賓客人數決定。", 3, "b"],
+  ["distinguish", "v.", "區分；使突出", "Our design {distinguishes} us from competitors.", "我們的設計讓我們和競爭者不同。", 3, "b"],
+  ["diverse", "adj.", "多元的", "Attendees come from {diverse} backgrounds.", "與會者來自多元的背景。", 3, "m"],
+  ["division", "n.", "部門；分部", "He was transferred to the Asia {division}.", "他被調到亞洲事業部。", 3, "b"],
+  ["domestic", "adj.", "國內的", "{Domestic} flights leave from Terminal 1.", "國內航班從第一航廈出發。", 3, "b"],
+  ["durable", "adj.", "耐用的", "These chairs are light but {durable}.", "這些椅子很輕但很耐用。", 3, "b"],
+  ["emphasize", "v.", "強調", "The speaker {emphasized} the importance of safety.", "講者強調了安全的重要。", 3, "b"],
+  ["enhance", "v.", "提升；增強", "Good lighting can {enhance} the booth design.", "好的燈光能提升攤位設計。", 3, "m"],
+  ["enroll", "v.", "註冊；報名（課程）", "Over 40 staff {enrolled} in the English course.", "超過四十名員工報名了英文課。", 3, "b"],
+  ["enterprise", "n.", "企業", "Small and medium {enterprises} make up most of the market.", "中小企業占了市場大部分。", 3, "b"],
+  ["entitle", "v.", "使有權利", "Members are {entitled} to free entry.", "會員有權免費入場。", 3, "b"],
+  ["equivalent", "adj./n.", "相等的；相當於", "The fee is {equivalent} to one month's rent.", "這筆費用相當於一個月的租金。", 3, "b"],
+  ["essential", "adj.", "必要的；基本的", "A valid passport is {essential} for international travel.", "出國旅行一定要有有效護照。", 3, "b"],
+  ["exceed", "v.", "超過", "The number of visitors {exceeded} our expectations.", "參觀人數超出我們的預期。", 3, "m"],
+  ["exclusive", "adj.", "獨家的；專屬的", "VIP guests have {exclusive} access to the lounge.", "貴賓可以獨享休息室。", 3, "m"],
+  ["executive", "n./adj.", "主管；高階的", "Several {executives} will attend the dinner.", "有幾位高階主管會出席晚宴。", 3, "b"],
+  ["exhibit", "v./n.", "展出；展品", "Over 500 companies will {exhibit} at the show.", "超過五百家公司會在展覽中展出。", 3, "m"],
+  ["expertise", "n.", "專業知識", "We need someone with {expertise} in event safety.", "我們需要有活動安全專業的人。", 3, "b"],
+  ["expire", "v.", "到期；失效", "My passport {expires} next year.", "我的護照明年到期。", 3, "b"],
+  ["extensive", "adj.", "廣泛的；大量的", "She has {extensive} experience in hotel management.", "她有豐富的飯店管理經驗。", 3, "b"],
+  ["fiscal", "adj.", "財政的；會計年度的", "The {fiscal} year ends in June.", "會計年度在六月結束。", 3, "b"],
+  ["forecast", "n./v.", "預測；預報", "The weather {forecast} says it will snow tomorrow.", "天氣預報說明天會下雪。", 3, "b"],
+  ["fragile", "adj.", "易碎的", "Please handle these boxes with care. They're {fragile}.", "這些箱子請小心拿，裡面是易碎品。", 3, "b"],
+  ["fulfill", "v.", "履行；完成；滿足", "We were unable to {fulfill} the order on time.", "我們沒辦法準時完成這筆訂單。", 3, "b"],
+  ["generate", "v.", "產生", "The event {generated} a lot of media attention.", "這場活動引起很多媒體關注。", 3, "m"],
+  ["grant", "n./v.", "補助金；給予", "The museum received a government {grant}.", "博物館獲得政府補助。", 3, "b"],
+  ["guideline", "n.", "指導方針；準則", "Please follow the safety {guidelines} at all times.", "請隨時遵守安全準則。", 3, "b"],
+  ["headquarters", "n.", "總部", "Our {headquarters} is in Taipei.", "我們的總部在台北。", 3, "b"],
+  ["highlight", "n./v.", "重點；亮點", "The fireworks were the {highlight} of the evening.", "煙火是當晚的亮點。", 3, "m"],
+  ["incorporate", "v.", "納入；包含", "We {incorporated} your suggestions into the plan.", "我們把你的建議納入了計畫。", 3, "b"],
+  ["incur", "v.", "招致；產生（費用）", "Late cancellations will {incur} a fee.", "太晚取消會產生費用。", 3, "b"],
+  ["initiative", "n.", "計畫；主動性", "The city launched a new green {initiative}.", "市府推出新的環保計畫。", 3, "b"],
+  ["inspect", "v.", "檢查；視察", "Fire officers will {inspect} the hall before opening.", "消防人員會在開幕前檢查展館。", 3, "m"],
+  ["integrate", "v.", "整合", "The new app is {integrated} with our booking system.", "新的 App 已和我們的訂位系統整合。", 3, "b"],
+  ["intend", "v.", "打算", "We {intend} to expand into Europe next year.", "我們打算明年擴展到歐洲。", 3, "b"],
+  ["internal", "adj.", "內部的", "This is an {internal} memo. Please don't share it.", "這是內部備忘錄，請勿外流。", 3, "b"],
+  ["interrupt", "v.", "打斷；中斷", "Sorry to {interrupt}, but your taxi is here.", "抱歉打擾，您的計程車到了。", 3, "b"],
+  ["landlord", "n.", "房東", "The {landlord} agreed to fix the heating.", "房東同意修理暖氣。", 3, "b"],
+  ["legal", "adj.", "法律的；合法的", "Please check with our {legal} team first.", "請先跟我們的法務團隊確認。", 3, "b"],
+  ["merchandise", "n.", "商品", "All {merchandise} is 20% off this weekend.", "本週末所有商品八折。", 3, "b"],
+  ["minimize", "v.", "減到最少", "We want to {minimize} waiting time at registration.", "我們想把報到的等待時間降到最低。", 3, "m"],
+  ["modify", "v.", "修改", "You can {modify} your booking online.", "你可以上網修改訂位。", 3, "b"],
+  ["nominate", "v.", "提名", "She was {nominated} for Employee of the Year.", "她被提名年度最佳員工。", 3, "b"],
+  ["numerous", "adj.", "許多的", "We received {numerous} requests for a second session.", "我們收到許多加開場次的要求。", 3, "b"],
+  ["obligation", "n.", "義務", "There is no {obligation} to buy.", "沒有購買的義務。", 3, "b"],
+  ["oversee", "v.", "監督；管理", "Mr. Park {oversees} all event operations.", "朴先生負責監督所有活動營運。", 3, "m"],
+  ["overtime", "n./adv.", "加班", "We worked {overtime} to prepare the venue.", "我們加班布置會場。", 3, "b"],
+  ["payroll", "n.", "薪資（名冊）", "{Payroll} is processed on the 25th of each month.", "薪資在每月 25 日處理。", 3, "b"],
+  ["pending", "adj.", "待定的；未決的", "The decision is still {pending}.", "決定還沒出來。", 3, "b"],
+  ["permission", "n.", "許可", "You need {permission} to take photos here.", "在這裡拍照需要許可。", 3, "b"],
+  ["persuade", "v.", "說服", "She {persuaded} the client to extend the contract.", "她說服客戶延長合約。", 3, "b"],
+  ["potential", "adj./n.", "潛在的；潛力", "We met many {potential} customers at the fair.", "我們在展覽上認識很多潛在客戶。", 3, "m"],
+  ["precaution", "n.", "預防措施", "As a {precaution}, please keep your bags with you.", "為了預防起見，請隨身攜帶包包。", 3, "b"],
+  ["predict", "v.", "預測", "Experts {predict} strong growth next year.", "專家預測明年會強勁成長。", 3, "b"],
+  ["preference", "n.", "偏好", "Please let us know your seating {preference}.", "請告訴我們您的座位偏好。", 3, "b"],
+  ["premises", "n.", "營業場所；建築物及土地", "Smoking is not allowed on the {premises}.", "場所內禁止吸菸。", 3, "b"],
+  ["prescription", "n.", "處方", "You need a {prescription} for this medicine.", "這個藥需要處方。", 3, "b"],
+  ["preserve", "v.", "保存；維護", "The old town has been carefully {preserved}.", "舊城區被細心保存下來。", 3, "b"],
+  ["prevent", "v.", "防止", "Please lock the door to {prevent} theft.", "請鎖門以防竊盜。", 3, "b"],
+  ["procedure", "n.", "程序；手續", "Please follow the check-in {procedure}.", "請依照報到程序辦理。", 3, "b"],
+  ["proceed", "v.", "前往；繼續進行", "Passengers should {proceed} to Gate 12.", "旅客請前往 12 號登機門。", 3, "b"],
+  ["promptly", "adv.", "迅速地；準時地", "The meeting will start {promptly} at nine.", "會議九點準時開始。", 3, "b"],
+  ["prototype", "n.", "原型；樣品", "We will show the {prototype} at the trade show.", "我們會在商展展示原型機。", 3, "m"],
+  ["qualification", "n.", "資格；學經歷", "What {qualifications} do I need for this job?", "這份工作需要什麼資格？", 3, "b"],
+  ["receptionist", "n.", "接待員；櫃檯人員", "The {receptionist} gave me a map of the city.", "櫃檯人員給了我一張城市地圖。", 3, "b"],
+  ["recipient", "n.", "收件人；受獎人", "The award {recipient} will give a short speech.", "得獎者會發表簡短致詞。", 3, "b"],
+  ["recognition", "n.", "表揚；認可", "She received {recognition} for her hard work.", "她的努力獲得了表揚。", 3, "b"],
+  ["reflect", "v.", "反映", "The price {reflects} the high quality of the materials.", "價格反映了材料的高品質。", 3, "b"],
+  ["relocate", "v.", "搬遷；調職", "The company {relocated} its office to Taichung.", "公司把辦公室搬到台中。", 3, "b"],
+  ["renew", "v.", "續約；更新", "I need to {renew} my passport before the trip.", "出發前我需要換新護照。", 3, "b"],
+  ["renovate", "v.", "翻修；整修", "The lobby is being {renovated} until May.", "大廳整修到五月。", 3, "b"],
+  ["rental", "n./adj.", "租賃（的）", "Equipment {rental} is not included in the booth fee.", "設備租借不包含在攤位費裡。", 3, "m"],
+  ["represent", "v.", "代表", "I'm here to {represent} our company.", "我代表公司來這裡。", 3, "b"],
+  ["residential", "adj.", "住宅的", "The hotel is in a quiet {residential} area.", "飯店位在安靜的住宅區。", 3, "b"],
+  ["resolve", "v.", "解決", "The issue was {resolved} within an hour.", "問題在一小時內解決了。", 3, "b"],
+  ["restore", "v.", "恢復；修復", "Power was {restored} after two hours.", "兩小時後恢復供電。", 3, "b"],
+  ["restriction", "n.", "限制", "There are no age {restrictions} for this event.", "這個活動沒有年齡限制。", 3, "m"],
+  ["résumé", "n.", "履歷", "Please send your {résumé} to the HR department.", "請把履歷寄到人資部。", 3, "b"],
+  ["retain", "v.", "保留；留住", "Please {retain} your receipt for future reference.", "請保留收據以便日後查詢。", 3, "b"],
+  ["routine", "n./adj.", "例行（的）", "This is just a {routine} security check.", "這只是例行的安全檢查。", 3, "b"],
+  ["seasonal", "adj.", "季節性的", "We hire {seasonal} staff in the summer.", "我們夏天會僱用季節性員工。", 3, "b"],
+  ["sector", "n.", "產業；部門", "The tourism {sector} grew by 8%.", "觀光產業成長了百分之八。", 3, "b"],
+  ["seminar", "n.", "研討會；講座", "The {seminar} on digital marketing is fully booked.", "數位行銷講座已經額滿。", 3, "m"],
+  ["shortage", "n.", "短缺", "There is a {shortage} of hotel rooms during the expo.", "博覽會期間飯店房間短缺。", 3, "m"],
+  ["significant", "adj.", "顯著的；重要的", "There was a {significant} increase in visitors.", "參觀者顯著增加。", 3, "b"],
+  ["specialize", "v.", "專精於", "Our company {specializes} in international conferences.", "我們公司專精國際會議。", 3, "m"],
+  ["specific", "adj.", "具體的；特定的", "Do you have any {specific} requests for the room?", "您對房間有什麼特別的需求嗎？", 3, "b"],
+  ["specification", "n.", "規格", "Please check the technical {specifications} before ordering.", "訂購前請確認技術規格。", 3, "b"],
+  ["statement", "n.", "聲明；（銀行）對帳單", "I check my bank {statement} every month.", "我每個月都會看銀行對帳單。", 3, "b"],
+  ["strategy", "n.", "策略", "We need a new marketing {strategy}.", "我們需要新的行銷策略。", 3, "b"],
+  ["subscription", "n.", "訂閱", "Your {subscription} will renew automatically.", "您的訂閱會自動續訂。", 3, "b"],
+  ["subsidiary", "n.", "子公司", "The firm opened a {subsidiary} in Vietnam.", "這家公司在越南開了子公司。", 3, "b"],
+  ["substitute", "n./v.", "代替（者）", "Can I {substitute} rice for potatoes?", "可以把馬鈴薯換成飯嗎？", 3, "b"],
+  ["summarize", "v.", "總結；摘要", "Could you {summarize} the main points of the meeting?", "可以總結一下會議重點嗎？", 3, "b"],
+  ["supervise", "v.", "監督；指導", "She {supervises} the night staff.", "她負責督導夜班人員。", 3, "b"],
+  ["sustainable", "adj.", "永續的", "The event uses {sustainable} materials.", "這場活動使用永續材料。", 3, "m"],
+  ["technician", "n.", "技術人員", "A {technician} will set up the sound system.", "技術人員會架設音響系統。", 3, "m"],
+  ["terminate", "v.", "終止", "Either party may {terminate} the contract with 30 days' notice.", "任何一方提前三十天通知即可終止合約。", 3, "b"],
+  ["transaction", "n.", "交易", "Each {transaction} is recorded in the system.", "每筆交易都會記錄在系統裡。", 3, "b"],
+  ["undergo", "v.", "經歷；接受", "The building is {undergoing} major repairs.", "大樓正在進行大規模修繕。", 3, "b"],
+  ["utility", "n.", "水電瓦斯等公用事業", "The rent includes {utilities}.", "租金包含水電瓦斯。", 3, "b"],
+  ["vehicle", "n.", "車輛", "Please do not leave your {vehicle} at the entrance.", "請勿把車停在入口。", 3, "b"],
+  ["venture", "n.", "（冒險的）事業；合資", "The two firms started a joint {venture}.", "這兩家公司成立了合資企業。", 3, "b"],
+  ["withdraw", "v.", "撤回；提款", "Two exhibitors {withdrew} from the fair.", "有兩家參展商退出展覽。", 3, "m"],
+  ["workforce", "n.", "（全體）勞動力；員工", "Women make up half of our {workforce}.", "女性占我們員工的一半。", 3, "b"],
+
+  // ── L4 高級（約 750–860+）──
+  ["accrue", "v.", "累積（利息、點數）", "Points {accrue} each time you stay with us.", "每次入住都會累積點數。", 4, "b"],
+  ["adverse", "adj.", "不利的；負面的", "{Adverse} weather may delay some flights.", "惡劣天氣可能讓部分航班延誤。", 4, "b"],
+  ["aforementioned", "adj.", "上述的", "Please contact the {aforementioned} supplier directly.", "請直接聯絡上述供應商。", 4, "b"],
+  ["ample", "adj.", "充足的", "There is {ample} parking at the venue.", "會場有充足的停車位。", 4, "m"],
+  ["arbitration", "n.", "仲裁", "The dispute was settled through {arbitration}.", "這項爭議透過仲裁解決。", 4, "b"],
+  ["ascertain", "v.", "查明；確定", "We are trying to {ascertain} the cause of the delay.", "我們正在查明延誤的原因。", 4, "b"],
+  ["backlog", "n.", "積壓（未處理的工作）", "We have a {backlog} of orders after the holiday.", "假期後我們有一堆積壓的訂單。", 4, "b"],
+  ["benchmark", "n.", "基準；標竿", "Last year's results will serve as a {benchmark}.", "去年的成果會當作基準。", 4, "b"],
+  ["bolster", "v.", "加強；支撐", "The new route will {bolster} tourism in the region.", "新航線會帶動該地區的觀光。", 4, "b"],
+  ["collateral", "n.", "擔保品", "The bank asked for {collateral} for the loan.", "銀行要求貸款的擔保品。", 4, "b"],
+  ["commensurate", "adj.", "相稱的；相當的", "Salary will be {commensurate} with experience.", "薪資將依經驗而定。", 4, "b"],
+  ["concession", "n.", "讓步；（場內）攤販經營權", "Both sides made {concessions} to reach an agreement.", "雙方都讓步才達成協議。", 4, "b"],
+  ["conducive", "adj.", "有助於…的", "A quiet room is {conducive} to productive meetings.", "安靜的房間有助於開會有效率。", 4, "b"],
+  ["confer", "v.", "商議；授予", "I need to {confer} with my colleagues before deciding.", "我得先跟同事商量再決定。", 4, "b"],
+  ["consignment", "n.", "（一批）託運貨物", "The first {consignment} of brochures arrived today.", "第一批手冊今天送到了。", 4, "b"],
+  ["contingent", "adj.", "視…而定的", "The deal is {contingent} on board approval.", "這筆交易要看董事會是否核准。", 4, "b"],
+  ["convene", "v.", "召開；集會", "The committee will {convene} next Tuesday.", "委員會將在下週二開會。", 4, "m"],
+  ["curtail", "v.", "削減；縮短", "The company {curtailed} travel spending this year.", "公司今年削減了差旅支出。", 4, "b"],
+  ["depreciation", "n.", "折舊；貶值", "The {depreciation} of the yen made Japan cheaper to visit.", "日圓貶值讓去日本旅遊變便宜。", 4, "b"],
+  ["deteriorate", "v.", "惡化", "The road conditions {deteriorated} after the storm.", "暴風雨後路況變差了。", 4, "b"],
+  ["diligent", "adj.", "勤奮的", "She is a {diligent} and reliable worker.", "她是個勤奮又可靠的員工。", 4, "b"],
+  ["disburse", "v.", "支付；撥款", "Funds will be {disbursed} after the contract is signed.", "合約簽署後才會撥款。", 4, "b"],
+  ["discontinue", "v.", "停產；停止", "This model has been {discontinued}.", "這個型號已經停產了。", 4, "b"],
+  ["disseminate", "v.", "散布；傳播（資訊）", "The press office will {disseminate} the news release.", "新聞室會發布新聞稿。", 4, "m"],
+  ["dwindle", "v.", "逐漸減少", "Ticket sales {dwindled} after the first week.", "第一週後票房逐漸下滑。", 4, "b"],
+  ["elicit", "v.", "引出；誘出（回應）", "The survey is designed to {elicit} honest feedback.", "這份問卷是為了得到真實的回饋。", 4, "b"],
+  ["encompass", "v.", "包含；涵蓋", "The festival {encompasses} music, food, and art.", "這個節慶涵蓋音樂、美食和藝術。", 4, "m"],
+  ["entail", "v.", "需要；牽涉", "The job {entails} frequent travel abroad.", "這份工作需要經常出國。", 4, "b"],
+  ["escalate", "v.", "升高；（問題）上報", "If the problem continues, please {escalate} it to the manager.", "如果問題持續，請上報給經理。", 4, "b"],
+  ["exemplary", "adj.", "模範的", "The staff provided {exemplary} service.", "員工提供了模範級的服務。", 4, "b"],
+  ["exempt", "adj./v.", "免除的；豁免", "Students are {exempt} from the registration fee.", "學生免收報名費。", 4, "b"],
+  ["explicit", "adj.", "明確的", "The contract gives {explicit} instructions on payment.", "合約對付款有明確的規定。", 4, "b"],
+  ["forfeit", "v.", "（因違規）喪失；沒收", "If you cancel late, you will {forfeit} your deposit.", "太晚取消就會失去訂金。", 4, "b"],
+  ["garner", "v.", "獲得；贏得（支持、關注）", "The campaign {garnered} attention worldwide.", "這次活動獲得全球關注。", 4, "b"],
+  ["hamper", "v.", "妨礙", "Heavy snow {hampered} the setup of the venue.", "大雪妨礙了會場的布置。", 4, "m"],
+  ["impending", "adj.", "即將發生的", "Staff were informed of the {impending} merger.", "員工被告知即將合併的消息。", 4, "b"],
+  ["imperative", "adj.", "絕對必要的", "It is {imperative} that all guests wear badges.", "所有來賓都必須配戴名牌。", 4, "m"],
+  ["inaugural", "adj.", "首屆的；就職的", "The {inaugural} Westbay Food Expo attracted 50,000 visitors.", "首屆西灣美食展吸引了五萬名參觀者。", 4, "m"],
+  ["indispensable", "adj.", "不可或缺的", "Volunteers are {indispensable} to the event.", "志工對這場活動來說不可或缺。", 4, "m"],
+  ["inherent", "adj.", "固有的；內在的", "There are risks {inherent} in outdoor events.", "戶外活動本來就有風險。", 4, "m"],
+  ["instrumental", "adj.", "起重要作用的", "She was {instrumental} in winning the contract.", "她在拿下這份合約上功不可沒。", 4, "b"],
+  ["intermittent", "adj.", "間歇的；斷斷續續的", "Expect {intermittent} rain throughout the day.", "預計整天會有間歇性降雨。", 4, "b"],
+  ["jeopardize", "v.", "危及；使陷入危險", "Delays could {jeopardize} the entire project.", "延誤可能危及整個專案。", 4, "b"],
+  ["lapse", "v./n.", "（保險、會籍）失效；疏失", "Your membership will {lapse} if you don't renew it.", "如果不續約，你的會籍就會失效。", 4, "b"],
+  ["liaison", "n.", "聯絡人；聯繫", "Ms. Chen will act as {liaison} between the two teams.", "陳小姐會擔任兩個團隊之間的聯絡窗口。", 4, "m"],
+  ["mandate", "n./v.", "命令；授權；規定", "The new law {mandates} fire exits in all halls.", "新法規定所有展館都要有逃生出口。", 4, "b"],
+  ["merit", "n./v.", "優點；值得", "Each proposal will be judged on its {merits}.", "每份提案都會依其本身優缺點評審。", 4, "b"],
+  ["mitigate", "v.", "減輕；緩和", "We added more staff to {mitigate} the long lines.", "我們增加人力來緩解排隊人潮。", 4, "m"],
+  ["negligible", "adj.", "微不足道的", "The difference in price is {negligible}.", "價格差異微乎其微。", 4, "b"],
+  ["notwithstanding", "prep.", "儘管；雖然", "The event went well, the rain {notwithstanding}.", "儘管下雨，活動還是很順利。", 4, "b"],
+  ["obsolete", "adj.", "過時的；淘汰的", "This software will soon be {obsolete}.", "這套軟體很快就會被淘汰。", 4, "b"],
+  ["offset", "v.", "抵銷；彌補", "Higher prices were {offset} by better service.", "更好的服務彌補了較高的價格。", 4, "b"],
+  ["optimal", "adj.", "最佳的", "Spring is the {optimal} time to hold the festival.", "春天是辦這個節慶最好的時機。", 4, "m"],
+  ["outlay", "n.", "（一筆）支出；開銷", "The initial {outlay} for the booth was high.", "攤位的初期開銷很高。", 4, "m"],
+  ["overhaul", "v./n.", "徹底檢修；全面改革", "The airline plans to {overhaul} its booking system.", "航空公司計畫全面翻新訂位系統。", 4, "b"],
+  ["payable", "adj.", "應付的", "The balance is {payable} within 30 days.", "餘款須於三十天內付清。", 4, "b"],
+  ["pivotal", "adj.", "關鍵的；樞紐的", "The meeting was {pivotal} for the company's future.", "那次會議對公司的未來很關鍵。", 4, "b"],
+  ["plummet", "v.", "暴跌", "Hotel bookings {plummeted} during the storm.", "暴風雨期間訂房量暴跌。", 4, "b"],
+  ["precede", "v.", "在…之前", "The awards ceremony will be {preceded} by a reception.", "頒獎典禮前會先有酒會。", 4, "m"],
+  ["predecessor", "n.", "前任；前身", "The new manager is more flexible than her {predecessor}.", "新經理比她的前任更有彈性。", 4, "b"],
+  ["premium", "n./adj.", "保險費；額外費用；高級的", "{Premium} seats come with free drinks.", "高級座位附免費飲料。", 4, "b"],
+  ["prerequisite", "n.", "先決條件", "Basic English is a {prerequisite} for this course.", "基礎英文是這門課的先修條件。", 4, "b"],
+  ["proactive", "adj.", "主動積極的", "We take a {proactive} approach to safety.", "我們以主動積極的方式處理安全問題。", 4, "b"],
+  ["probationary", "adj.", "試用期的", "New employees have a three-month {probationary} period.", "新員工有三個月試用期。", 4, "b"],
+  ["prolong", "v.", "延長", "We decided not to {prolong} the meeting.", "我們決定不延長會議。", 4, "b"],
+  ["proprietary", "adj.", "專有的；專利的", "The system uses {proprietary} software.", "這套系統使用專有軟體。", 4, "b"],
+  ["prudent", "adj.", "審慎的", "It would be {prudent} to book hotels early.", "提早訂飯店是明智的。", 4, "b"],
+  ["quarterly", "adj./adv.", "每季的", "The {quarterly} report will be released on Friday.", "季報將在週五公布。", 4, "b"],
+  ["ratify", "v.", "（正式）批准", "The agreement was {ratified} by both parties.", "協議已獲雙方正式批准。", 4, "b"],
+  ["readily", "adv.", "容易地；樂意地", "Information is {readily} available on our website.", "我們網站上隨時可以查到資訊。", 4, "b"],
+  ["rectify", "v.", "糾正；修正", "We will {rectify} the error immediately.", "我們會立刻修正這個錯誤。", 4, "b"],
+  ["redeem", "v.", "兌換（點數、優惠券）", "You can {redeem} your points for free nights.", "你可以用點數兌換免費住宿。", 4, "b"],
+  ["redundant", "adj.", "多餘的；被裁員的", "Two steps in the process are {redundant}.", "流程中有兩個步驟是多餘的。", 4, "b"],
+  ["referral", "n.", "推薦；轉介", "Most of our new clients come through {referrals}.", "我們大部分的新客戶來自推薦。", 4, "b"],
+  ["relinquish", "v.", "放棄；讓出", "He {relinquished} control of the company to his son.", "他把公司的控制權交給兒子。", 4, "b"],
+  ["remuneration", "n.", "報酬；薪酬", "Speakers will receive {remuneration} for their time.", "講者會獲得出席酬勞。", 4, "m"],
+  ["renowned", "adj.", "著名的", "The dinner was prepared by a {renowned} chef.", "晚宴由一位知名主廚準備。", 4, "b"],
+  ["replenish", "v.", "補充", "Please {replenish} the brochures at the booth.", "請補充攤位上的手冊。", 4, "m"],
+  ["reputable", "adj.", "信譽好的", "We only work with {reputable} suppliers.", "我們只和信譽良好的供應商合作。", 4, "b"],
+  ["rescind", "v.", "撤銷；廢除", "The company {rescinded} its job offer.", "公司撤回了錄取通知。", 4, "b"],
+  ["retroactive", "adj.", "追溯的", "The pay raise is {retroactive} to January.", "加薪追溯到一月。", 4, "b"],
+  ["revamp", "v.", "改造；翻新", "The hotel {revamped} its restaurant last year.", "飯店去年翻新了餐廳。", 4, "b"],
+  ["robust", "adj.", "強健的；穩固的", "The region shows {robust} demand for event space.", "該地區對活動場地的需求很強勁。", 4, "m"],
+  ["scrutinize", "v.", "仔細檢查", "Auditors {scrutinized} every receipt.", "稽核人員仔細檢查每張收據。", 4, "b"],
+  ["solicit", "v.", "徵求；請求", "We are {soliciting} sponsors for next year's event.", "我們正在徵求明年活動的贊助商。", 4, "m"],
+  ["stagnant", "adj.", "停滯的", "Sales have been {stagnant} for two years.", "銷售已經停滯兩年。", 4, "b"],
+  ["subsequent", "adj.", "隨後的", "{Subsequent} meetings will be held online.", "之後的會議會在線上舉行。", 4, "b"],
+  ["subsidize", "v.", "補貼", "The government {subsidizes} international conferences held here.", "政府補貼在這裡舉辦的國際會議。", 4, "m"],
+  ["succinct", "adj.", "簡潔的", "Please keep your presentation {succinct}.", "請讓你的簡報簡潔扼要。", 4, "b"],
+  ["supersede", "v.", "取代（舊的規定或版本）", "This schedule {supersedes} all previous versions.", "這份時程表取代之前所有版本。", 4, "b"],
+  ["tangible", "adj.", "實際的；可觸摸的", "The campaign produced {tangible} results.", "這次活動帶來了實際成效。", 4, "b"],
+  ["tenure", "n.", "任期；在職期間", "During her {tenure}, sales doubled.", "她任職期間銷售翻倍。", 4, "b"],
+  ["thereby", "adv.", "因此；藉此", "We moved online, {thereby} reducing costs.", "我們改到線上，藉此降低成本。", 4, "b"],
+  ["unprecedented", "adj.", "前所未有的", "The show drew an {unprecedented} number of visitors.", "展覽吸引了前所未有的參觀人數。", 4, "m"],
+  ["upscale", "adj.", "高檔的", "The gala was held at an {upscale} hotel.", "晚會在一家高檔飯店舉行。", 4, "m"],
+  ["utilize", "v.", "利用", "We {utilize} local staff whenever possible.", "我們盡可能雇用在地人員。", 4, "b"],
+  ["versatile", "adj.", "多用途的；多才多藝的", "The hall is a {versatile} space for any event.", "這個展館是適合各種活動的多功能空間。", 4, "m"],
+  ["warrant", "v.", "使有必要；值得", "The issue does not {warrant} an emergency meeting.", "這個問題還不需要開緊急會議。", 4, "b"],
+];
+
+// 文法：[題目（___ 為空格）, [四個選項], 正解索引, 中文解說, 等級]（多益 Part 5 題型）
+export const GRAMMAR_MORE = [
+  // L2
+  ["The manager asked us to submit the report ___ Friday.", ["by", "until", "since", "during"], 0, "by + 時間＝「在…之前（期限）」；until 是「持續到」。", 2],
+  ["All employees ___ attend the safety training next week.", ["must", "have", "should to", "musts"], 0, "助動詞 must 後接原形動詞，不加 s、不加 to。", 2],
+  ["The new printer is ___ than the old one.", ["fast", "faster", "fastest", "more fast"], 1, "than 前面用比較級；單音節形容詞加 -er。", 2],
+  ["Ms. Wang has worked here ___ 2019.", ["for", "since", "from", "at"], 1, "現在完成式＋since＋起始時間點；for 接一段時間。", 2],
+  ["The hotel ___ by a famous architect.", ["designed", "was designed", "is designing", "has designed"], 1, "飯店是「被設計」的，用被動語態 be + p.p.。", 2],
+  ["Could you tell me ___ the meeting room is?", ["where", "what", "which", "who"], 0, "間接問句問地點用 where，語序為主詞＋動詞。", 2],
+  ["We have ___ information about the new product yet.", ["few", "a few", "little", "many"], 2, "information 不可數，用 little / much；few 接可數名詞。", 2],
+  ["As soon as the guests ___, we will serve dinner.", ["arrive", "will arrive", "arrived", "arriving"], 0, "時間副詞子句（as soon as / when / after）用現在式代替未來式。", 2],
+  ["Neither the manager ___ the assistant was at the office.", ["or", "nor", "and", "but"], 1, "neither A nor B：A 和 B 都不。", 2],
+  ["The conference room is available ___ 2 p.m. and 4 p.m.", ["among", "between", "from", "within"], 1, "between A and B：在 A 和 B 之間。", 2],
+  ["Mr. Lin is responsible ___ ordering office supplies.", ["to", "of", "for", "with"], 2, "be responsible for：負責…。", 2],
+  ["Please ___ me know if you have any questions.", ["let", "make", "allow", "give"], 0, "let + 受詞 + 原形動詞：讓某人…。", 2],
+  ["The store will be closed ___ the holidays.", ["while", "during", "for", "when"], 1, "during + 名詞；while + 子句。", 2],
+  ["She is interested ___ joining the marketing team.", ["in", "on", "at", "for"], 0, "be interested in + V-ing。", 2],
+  ["This is the ___ hotel I have ever stayed in.", ["good", "better", "best", "well"], 2, "have ever + p.p. 常搭配最高級。", 2],
+  // L3
+  ["The proposal must be approved ___ the end of the month.", ["prior", "before", "previous", "ahead"], 1, "before + 時間；prior 要用 prior to。", 3],
+  ["Ms. Kim, ___ team won the award, will speak at the dinner.", ["who", "whom", "whose", "which"], 2, "所有格關係代名詞 whose + 名詞（她的團隊）。", 3],
+  ["The shipment was delayed ___ bad weather.", ["because", "due to", "although", "since"], 1, "due to + 名詞；because 接子句。", 3],
+  ["We look forward to ___ you at the trade show.", ["see", "seeing", "seen", "be seeing"], 1, "look forward to 的 to 是介系詞，後接 V-ing。", 3],
+  ["The seminar was so ___ that many people left early.", ["bored", "boring", "bore", "boredom"], 1, "形容事物「令人無聊的」用 -ing；人「感到無聊」用 -ed。", 3],
+  ["___ the high price, the tickets sold out in one day.", ["Despite", "Although", "Even", "However"], 0, "despite + 名詞（儘管）；although 接子句。", 3],
+  ["Applicants are required ___ a copy of their passport.", ["submit", "submitting", "to submit", "submitted"], 2, "be required to + 原形動詞。", 3],
+  ["By the time the guests arrived, the staff ___ the hall.", ["decorate", "had decorated", "have decorated", "will decorate"], 1, "過去某時間點之前已完成，用過去完成式 had + p.p.。", 3],
+  ["The new software allows users ___ data more quickly.", ["access", "accessing", "to access", "accessed"], 2, "allow + 受詞 + to V。", 3],
+  ["Please complete the form and return it ___ to the front desk.", ["direct", "directly", "direction", "directed"], 1, "修飾動詞 return 用副詞 directly。", 3],
+  ["The sales figures were ___ higher than expected.", ["significant", "significance", "significantly", "signify"], 2, "修飾形容詞比較級 higher 用副詞。", 3],
+  ["Only staff members ___ badges may enter the backstage area.", ["wear", "wearing", "worn", "to wear"], 1, "分詞片語 wearing badges 修飾 staff members（＝who wear）。", 3],
+  ["The venue, ___ was built in 1990, will be renovated next year.", ["that", "which", "where", "what"], 1, "逗號後的非限定關係子句用 which，不用 that。", 3],
+  ["If the speaker ___ earlier, we could have started on time.", ["arrived", "had arrived", "has arrived", "would arrive"], 1, "與過去事實相反的假設：If + had p.p., … could / would have p.p.。", 3],
+  ["The report needs ___ before it is sent to the client.", ["check", "to check", "checking", "checked"], 2, "need + V-ing 有被動意思（需要被檢查）＝needs to be checked。", 3],
+  ["Each of the participants ___ a welcome kit.", ["receive", "receives", "are receiving", "have received"], 1, "Each of + 複數名詞，動詞用單數。", 3],
+  ["The event was a success, ___ the bad weather.", ["in spite", "regardless of", "even though", "nevertheless"], 1, "regardless of + 名詞（不管…）。in spite 要用 in spite of。", 3],
+  ["Mr. Ito asked ___ the presentation could be moved to Tuesday.", ["that", "whether", "what", "unless"], 1, "間接問句是 yes/no 問題時用 whether / if。", 3],
+  ["The hotel offers rooms ___ range from $80 to $300 a night.", ["what", "whose", "that", "who"], 2, "先行詞 rooms 是物，關係代名詞用 that / which。", 3],
+  ["The keynote speech was ___ informative and entertaining.", ["either", "both", "neither", "not only"], 1, "both A and B：A 和 B 兩者都。", 3],
+  // L4
+  ["___ to the public in 2010, the museum attracts a million visitors a year.", ["Opening", "Opened", "Having opening", "To open"], 1, "博物館是「被開放」的，過去分詞構句 Opened…。", 4],
+  ["Not until the contract was signed ___ the payment.", ["they released", "did they release", "they did release", "released they"], 1, "Not until 放句首，主要子句要倒裝：did + 主詞 + 原形動詞。", 4],
+  ["The board insisted that the budget ___ reviewed again.", ["is", "be", "was", "will be"], 1, "insist / suggest / require that 後的子句用原形動詞（假設語氣）。", 4],
+  ["___ the venue is booked, we can start selling tickets.", ["Once", "Unless", "Despite", "Whereas"], 0, "once：一旦…就…。", 4],
+  ["The supplier's prices are ___ competitive than those of its rivals.", ["much more", "very more", "most", "so much"], 0, "比較級前加強語氣用 much / far / even，不能用 very。", 4],
+  ["Should you have any questions, please ___ hesitate to contact us.", ["not", "don't", "no", "won't"], 1, "Should you have… 是 If you should have… 的倒裝；主句用祈使句 don't hesitate。", 4],
+  ["The number of international attendees ___ increased sharply.", ["have", "has", "are", "were"], 1, "The number of + 複數名詞，主詞是 number，動詞用單數。", 4],
+  ["Hardly ___ the meeting started when the fire alarm went off.", ["has", "had", "did", "was"], 1, "Hardly had + 主詞 + p.p. … when …：一…就…（倒裝）。", 4],
+  ["It is essential that every exhibitor ___ the safety rules.", ["follow", "follows", "followed", "will follow"], 0, "It is essential / important that + 主詞 + 原形動詞。", 4],
+  ["The renovation will be completed ___ schedule.", ["ahead of", "in advance", "prior", "before of"], 0, "ahead of schedule：比預定提早。", 4],
+  ["We need someone ___ experience includes large-scale events.", ["who", "whose", "which", "that"], 1, "whose experience：他的經驗（所有格關係代名詞）。", 4],
+  ["The CEO, along with three directors, ___ expected to attend.", ["are", "is", "were", "have been"], 1, "A along with B，動詞跟著 A（The CEO）用單數。", 4],
+  ["The data, ___ carefully, revealed a clear trend.", ["analyzing", "analyzed", "to analyze", "having analyze"], 1, "資料是「被分析」的，用過去分詞。", 4],
+  ["Only after the inspection ___ the hall be opened to visitors.", ["can", "it can", "will it", "can it"], 0, "Only after + 名詞 放句首，主要子句倒裝：can the hall be…。", 4],
+  ["The more you practice, ___ your English will become.", ["the better", "better", "the best", "more better"], 0, "the + 比較級…, the + 比較級…：越…就越…。", 4],
+];
+
+// 閱讀：多益 Part 7 題型
+export const READING_MORE = [
+  {
+    id: "r9", lv: 1, title: "停電通知",
+    text: `To all residents:
+
+The electricity in the building will be turned off on Saturday from 9 a.m. to 12 p.m. so that workers can check the system. The elevators will not work during this time. Please plan ahead. Thank you.
+
+Building Management`,
+    qs: [
+      ["Why will the electricity be turned off?", ["To save money", "To check the system", "Because of a storm", "For a party"], 1, "so that workers can check the system：讓工人檢查系統。"],
+      ["What will NOT work on Saturday morning?", ["The phones", "The water", "The elevators", "The doors"], 2, "The elevators will not work during this time."],
+    ],
+  },
+  {
+    id: "r10", lv: 1, title: "咖啡店徵人",
+    text: `NOW HIRING!
+
+Bean There Café is looking for part-time staff for weekends. No experience is needed. We will train you. You must be friendly and able to work early mornings. Please come in and talk to the manager, Ms. Hall, any weekday after 2 p.m.`,
+    qs: [
+      ["What kind of job is offered?", ["Full-time", "Part-time", "Night shift", "Manager"], 1, "part-time staff for weekends。"],
+      ["What should people who are interested do?", ["Send an email", "Call the café", "Visit on a weekday afternoon", "Fill out a form online"], 2, "come in and talk to the manager … any weekday after 2 p.m."],
+    ],
+  },
+  {
+    id: "r11", lv: 2, title: "會議室預約信",
+    text: `From: Linda Park
+To: All Sales Staff
+Subject: Room 5B
+
+Hi everyone,
+
+Starting next Monday, Room 5B must be booked through the online calendar. Please do not use the room without a booking, even for short meetings. If you need the projector, note it in your booking so IT can set it up in advance. Bookings are limited to two hours.
+
+Thanks,
+Linda`,
+    qs: [
+      ["What is the purpose of the email?", ["To announce a new booking rule", "To cancel a meeting", "To introduce a new employee", "To report a broken projector"], 0, "Room 5B must be booked through the online calendar：宣布新的預約規定。"],
+      ["What should staff do if they need a projector?", ["Bring their own", "Call Linda", "Mention it in the booking", "Use another room"], 2, "note it in your booking so IT can set it up。"],
+      ["What is the maximum length of a booking?", ["One hour", "Two hours", "Half a day", "No limit"], 1, "Bookings are limited to two hours."],
+    ],
+  },
+  {
+    id: "r12", lv: 2, title: "博物館網站",
+    text: `Westbay City Museum
+
+Opening hours: Tuesday–Sunday, 10 a.m.–6 p.m. (closed on Mondays)
+Admission: Adults $12 / Students $6 / Children under 12 free
+Free admission for everyone on the first Sunday of each month.
+
+Guided tours in English start at 11 a.m. and 3 p.m. and last about an hour. No booking is required. Large bags must be left in the lockers near the entrance.`,
+    qs: [
+      ["When is the museum closed?", ["On Sundays", "On Mondays", "On the first Sunday of the month", "After 3 p.m."], 1, "closed on Mondays。"],
+      ["How much does a 10-year-old child pay?", ["$12", "$6", "Nothing", "$3"], 2, "Children under 12 free。"],
+      ["What is true about the guided tours?", ["They must be booked", "They are only in the morning", "They take about an hour", "They are not in English"], 2, "last about an hour。"],
+    ],
+  },
+  {
+    id: "r13", lv: 2, title: "展覽志工招募",
+    text: `VOLUNTEERS WANTED — Asia Food Expo
+
+We need 40 volunteers for the Asia Food Expo, which will be held at the Harbor Exhibition Center from October 12 to 15. Volunteers will help with registration, give directions, and answer visitors' questions. Basic English is required; Japanese or Korean is a plus.
+
+All volunteers will receive a free T-shirt, lunch every day, and a certificate. To apply, fill out the form on our website by September 20. A short online training session will be held on October 5.`,
+    qs: [
+      ["What will volunteers NOT do?", ["Help with registration", "Give directions", "Cook food", "Answer questions"], 2, "文中沒有提到煮菜。"],
+      ["What language skill is required?", ["Japanese", "Korean", "Basic English", "Chinese"], 2, "Basic English is required。"],
+      ["What will happen on October 5?", ["The expo will open", "A training session", "The application deadline", "A volunteer party"], 1, "A short online training session will be held on October 5."],
+    ],
+  },
+  {
+    id: "r14", lv: 2, title: "航班延誤簡訊",
+    text: `SkyLink Airlines: Flight SL208 to Vienna, scheduled to depart at 14:20, is delayed due to a technical issue. The new departure time is 17:45. Your gate has changed to B14. Passengers with connecting flights should visit the transfer desk near Gate B10 for assistance. A meal voucher can be collected there. We apologize for the inconvenience.`,
+    qs: [
+      ["Why is the flight delayed?", ["Bad weather", "A technical issue", "A missing crew member", "Heavy traffic"], 1, "due to a technical issue。"],
+      ["Where should passengers with connecting flights go?", ["To Gate B14", "To the check-in counter", "To the transfer desk near Gate B10", "To the airline lounge"], 2, "visit the transfer desk near Gate B10。"],
+      ["What can passengers get at the transfer desk?", ["A refund", "A meal voucher", "A hotel room", "A new ticket"], 1, "A meal voucher can be collected there."],
+    ],
+  },
+  {
+    id: "r15", lv: 3, title: "供應商報價回覆",
+    text: `Dear Mr. Ota,
+
+Thank you for your inquiry about our folding exhibition chairs. As requested, I have attached a quotation for 300 units. Please note that the unit price drops by 8% for orders of 500 units or more.
+
+Delivery normally takes ten business days from the date we receive payment. However, since your event is on May 18, we can offer express delivery for an additional fee, which is also listed in the quotation.
+
+The prices quoted are valid until April 30. Should you have any questions, please do not hesitate to contact me.
+
+Best regards,
+Grace Liu
+Sales Manager, Comfort Seating Co.`,
+    qs: [
+      ["Why did Ms. Liu write to Mr. Ota?", ["To confirm a delivery", "To respond to a request for prices", "To apologize for a delay", "To invite him to an event"], 1, "Thank you for your inquiry… I have attached a quotation：回覆詢價。"],
+      ["How can Mr. Ota get a lower unit price?", ["By paying in cash", "By ordering before April 30", "By ordering at least 500 chairs", "By choosing express delivery"], 2, "the unit price drops by 8% for orders of 500 units or more。"],
+      ["What is suggested about express delivery?", ["It is free", "It costs extra", "It takes ten days", "It is not available"], 1, "express delivery for an additional fee。"],
+    ],
+  },
+  {
+    id: "r16", lv: 3, title: "社區活動公告＋報名信",
+    text: `[Notice]
+Riverside Community Center will host a free Business English Workshop on three Saturday mornings in June (June 7, 14, and 21). Topics include writing emails, making phone calls, and small talk with international clients. Space is limited to 25 people. Priority will be given to local residents.
+
+[Email]
+To: events@riversidecc.org
+I'd like to register for the Business English Workshop. I live on Hill Street, just ten minutes from the center. Unfortunately, I will be on a business trip on June 14, but I can attend the other two sessions. Is that acceptable?
+— Daniel Wu`,
+    qs: [
+      ["What is NOT a topic of the workshop?", ["Writing emails", "Making phone calls", "Giving presentations", "Small talk"], 2, "沒有提到 presentations。"],
+      ["Why might Mr. Wu get priority?", ["He registered first", "He is a local resident", "He works for the center", "He paid a fee"], 1, "Priority will be given to local residents；他住在附近。"],
+      ["Which session will Mr. Wu miss?", ["The first", "The second", "The third", "None"], 1, "June 14 是第二次課程。"],
+    ],
+  },
+  {
+    id: "r17", lv: 3, title: "飯店客訴回覆",
+    text: `Dear Ms. Novak,
+
+Thank you for taking the time to share your feedback about your recent stay at the Grandview Hotel. I am sorry to hear that the heating in your room did not work properly on the first night and that it took over an hour for a technician to arrive.
+
+We have since replaced the heating unit in Room 812 and added a second technician to our night shift so that guests receive faster assistance. As a token of our apology, we have refunded the cost of your first night. You should see the amount on your card statement within five business days.
+
+We hope to welcome you back.
+
+Sincerely,
+Marco Rossi, Guest Relations Manager`,
+    qs: [
+      ["What problem did Ms. Novak report?", ["Her room was noisy", "The heating did not work well", "She was overcharged", "Breakfast was cold"], 1, "the heating in your room did not work properly。"],
+      ["What change has the hotel made?", ["It closed Room 812", "It hired a new manager", "It added a technician at night", "It renovated the lobby"], 2, "added a second technician to our night shift。"],
+      ["What did the hotel give Ms. Novak?", ["A free upgrade", "A refund for one night", "A free dinner", "A discount on her next stay"], 1, "we have refunded the cost of your first night。"],
+    ],
+  },
+  {
+    id: "r18", lv: 3, title: "會展產業新聞",
+    text: `WESTBAY — The city's convention center reported a record year, hosting 112 events and more than 1.3 million visitors. Officials credit the growth to a new direct rail link and a government program that subsidizes international associations holding meetings in the city.
+
+However, hotel capacity remains a concern. During the largest trade shows, nearby hotels were fully booked weeks in advance, forcing some attendees to stay in other cities. Two new hotels with a combined 600 rooms are expected to open next year, which should ease the shortage.`,
+    qs: [
+      ["What is the article mainly about?", ["A new hotel chain", "The success of a convention center", "Problems with a rail link", "A new trade show"], 1, "全文談會展中心創紀錄的一年與挑戰。"],
+      ["What is one reason given for the growth?", ["Lower ticket prices", "A government support program", "A new airport", "More parking"], 1, "a government program that subsidizes international associations。"],
+      ["What problem is mentioned?", ["Not enough hotel rooms", "Too few events", "High rail fares", "Bad weather"], 0, "hotel capacity remains a concern。"],
+    ],
+  },
+  {
+    id: "r19", lv: 3, title: "員工出差規定",
+    text: `TRAVEL POLICY UPDATE (effective July 1)
+
+1. Economy class is required for flights under six hours. Business class may be approved for longer flights by a department head.
+2. Hotel costs must not exceed $180 per night unless the event hotel has a special rate.
+3. Receipts must be submitted within 14 days of returning. Late claims may not be reimbursed.
+4. Meals are covered by a daily allowance of $60. Alcohol will not be reimbursed.`,
+    qs: [
+      ["Who can approve business class?", ["Any employee", "The travel agency", "A department head", "The CEO only"], 2, "may be approved for longer flights by a department head。"],
+      ["What happens if receipts are submitted after 14 days?", ["They are always rejected", "They may not be paid back", "A fee is charged", "Nothing changes"], 1, "Late claims may not be reimbursed."],
+      ["Which expense will NOT be paid back?", ["A $50 lunch", "A $170 hotel room", "Alcohol", "An economy flight"], 2, "Alcohol will not be reimbursed."],
+    ],
+  },
+  {
+    id: "r20", lv: 4, title: "合作提案信",
+    text: `Dear Ms. Fischer,
+
+I am writing on behalf of Formosa Event Partners, a Taichung-based agency specializing in incentive travel and corporate meetings. Having followed your company's expansion into Asia, we believe there is considerable potential for collaboration.
+
+Specifically, we propose acting as your local ground handler for incentive groups visiting central Taiwan. Our services encompass venue sourcing, transportation, bilingual guides, and on-site crisis management. Last year alone, we managed 46 groups ranging from 20 to 400 participants, with a client retention rate of 92 percent.
+
+I would welcome the opportunity to discuss this proposal in more detail. I will be in Frankfurt for IMEX from May 20 to 22 and would be glad to meet you there, should your schedule permit.
+
+Kind regards,
+Jason Lai, Business Development Director`,
+    qs: [
+      ["What is the main purpose of the letter?", ["To apologize for a mistake", "To propose a business partnership", "To confirm a booking", "To apply for a job"], 1, "propose acting as your local ground handler：提出合作。"],
+      ["What does the letter suggest about Formosa Event Partners?", ["It is new to the industry", "Most of its clients return", "It only handles small groups", "It is based in Frankfurt"], 1, "client retention rate of 92 percent：大多數客戶會回流。"],
+      ["The word 'encompass' in paragraph 2 is closest in meaning to", ["include", "replace", "limit", "reduce"], 0, "encompass＝include（涵蓋）。"],
+      ["What does Mr. Lai offer to do?", ["Visit Ms. Fischer's office", "Send a contract", "Meet at a trade show", "Lower his prices"], 2, "would be glad to meet you there (IMEX in Frankfurt)。"],
+    ],
+  },
+  {
+    id: "r21", lv: 4, title: "季報摘要",
+    text: `Q3 SUMMARY — Harbor Hospitality Group
+
+Revenue rose 11% year over year, driven primarily by corporate events, which offset a modest decline in leisure bookings. Average occupancy across our five properties reached 84%, the highest since the group was established.
+
+Operating costs, however, increased by 7%, largely as a result of higher energy prices and wage adjustments. Management has approved a two-year plan to install solar panels at three properties, which is projected to cut energy expenses by roughly a fifth.
+
+Looking ahead, the group expects demand to remain robust through Q4, although the planned renovation of the Seaside property will temporarily reduce available rooms by 120.`,
+    qs: [
+      ["What mainly contributed to the increase in revenue?", ["Leisure travel", "Corporate events", "Room price increases", "A new hotel"], 1, "driven primarily by corporate events。"],
+      ["Why did operating costs rise?", ["New hotels opened", "Energy prices and wages went up", "Solar panels were installed", "Occupancy dropped"], 1, "higher energy prices and wage adjustments。"],
+      ["By how much is the solar plan expected to reduce energy costs?", ["About 5%", "About 11%", "About 20%", "About 84%"], 2, "roughly a fifth＝約 20%。"],
+      ["What is expected to happen in Q4?", ["Demand will fall sharply", "Fewer rooms will be available at one property", "A new property will open", "Prices will be reduced"], 1, "renovation… will temporarily reduce available rooms by 120。"],
+    ],
+  },
+  {
+    id: "r22", lv: 4, title: "活動合約條款",
+    text: `SECTION 7 — CANCELLATION
+
+7.1 Should the Client cancel the event more than 90 days prior to the start date, the deposit shall be refunded in full, less a handling fee of 3%.
+7.2 Cancellations made between 90 and 30 days prior to the start date shall result in the forfeiture of the deposit.
+7.3 Cancellations made fewer than 30 days prior to the start date shall require payment of 75% of the total contract value.
+7.4 Notwithstanding the above, neither party shall be liable for cancellation resulting from circumstances beyond its reasonable control, including natural disasters and government orders.`,
+    qs: [
+      ["If the client cancels 120 days before the event, what happens?", ["The client loses the deposit", "The client gets most of the deposit back", "The client pays 75% of the total", "Nothing is refunded"], 1, "超過 90 天前取消：全額退還訂金，扣 3% 手續費。"],
+      ["What happens if the client cancels 45 days before the event?", ["Full refund", "The deposit is lost", "75% must be paid", "A 3% fee only"], 1, "90 到 30 天之間取消：forfeiture of the deposit（沒收訂金）。"],
+      ["The word 'forfeiture' in 7.2 is closest in meaning to", ["return", "loss", "increase", "transfer"], 1, "forfeiture＝喪失、被沒收。"],
+      ["According to 7.4, when is neither party responsible?", ["When the event is postponed", "When the client changes the date", "When a typhoon forces cancellation", "When fewer guests attend"], 2, "natural disasters 屬於不可抗力，雙方都不必負責。"],
+    ],
+  },
+  {
+    id: "r23", lv: 4, title: "徵才廣告",
+    text: `Event Operations Manager — Full-time, Taipei
+
+Lumen Exhibitions is seeking an experienced manager to oversee the on-site delivery of our international trade shows. The successful candidate will liaise with venues, contractors, and exhibitors; supervise a team of eight coordinators; and ensure compliance with fire and safety regulations.
+
+Requirements: at least five years of experience in exhibitions or large-scale events; fluency in English and Mandarin; proven ability to manage budgets exceeding NT$20 million. Experience with sustainable event practices is highly desirable.
+
+Remuneration will be commensurate with experience. Applications, including a résumé and a one-page cover letter, should be submitted by March 15. Only shortlisted candidates will be contacted.`,
+    qs: [
+      ["What is one responsibility of the position?", ["Designing booths", "Supervising coordinators", "Selling exhibition space", "Writing press releases"], 1, "supervise a team of eight coordinators。"],
+      ["What is described as desirable but not required?", ["Five years of experience", "Fluent English", "Sustainable event experience", "Budget management"], 2, "highly desirable＝加分，不是必要條件。"],
+      ["What does 'commensurate with experience' mean about the salary?", ["It is fixed", "It depends on experience", "It is very low", "It will be paid in advance"], 1, "commensurate with＝和…相稱，依經驗而定。"],
+      ["What is indicated about the application process?", ["Every applicant will be contacted", "A cover letter is optional", "Not all applicants will receive a reply", "Interviews are held online"], 2, "Only shortlisted candidates will be contacted."],
+    ],
+  },
+  {
+    id: "r24", lv: 4, title: "旅遊業評論",
+    text: `For years, Central and Eastern European cities have been regarded as budget alternatives to Paris or Rome. That perception is changing. Kraków, for instance, now competes directly with Western capitals for medical and academic congresses, thanks to a modern convention center and an airport served by dozens of airlines.
+
+Yet rapid growth brings its own challenges. In several popular cities, residents of historic districts have complained of rising rents as apartments are converted into short-term rentals. Some city governments have responded by tightening registration rules and introducing tourist fees, measures intended to balance economic benefits with residents' quality of life.
+
+Industry analysts caution that such policies must be applied consistently; otherwise, they risk discouraging the very event organizers the city has worked hard to attract.`,
+    qs: [
+      ["What is the main idea of the first paragraph?", ["Kraków is still a cheap destination", "Kraków is becoming a serious congress destination", "Paris is losing tourists", "Airlines are leaving Kraków"], 1, "now competes directly with Western capitals for … congresses。"],
+      ["What problem do residents of historic districts face?", ["Noise from congresses", "Higher rents", "Fewer flights", "Closed shops"], 1, "complained of rising rents。"],
+      ["Why have some cities introduced new rules?", ["To attract more tourists", "To balance tourism and residents' lives", "To close the convention center", "To lower hotel prices"], 1, "to balance economic benefits with residents' quality of life。"],
+      ["What do analysts warn about?", ["Rules that are applied inconsistently", "A lack of hotels", "Rising airfares", "Poor public transport"], 0, "must be applied consistently; otherwise, they risk discouraging… organizers。"],
+    ],
+  },
+];
